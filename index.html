@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <title>J.T. Trollman</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta name="description" content="Practically speaking, I try to solve meaningful problems for people. Decades of building useful 0–1 products and productive teams within global initiatives, scrappy startups and everything in between."/>
+<meta name="description" content="J.T. Trollman is a Design Director at Google, working on Gemini and supporting its agents platform. Decades of building useful 0–1 products and productive teams."/>
 
 <!-- Open Graph / Twitter -->
 <meta property="og:title" content="J.T. Trollman"/>
@@ -534,6 +534,62 @@ h1, h2, h3, h4 { margin: 0; font-weight: 700; }
    instant a move begins and lands at full opacity comfortably before the
    morph settles; the outgoing body pops out fast. */
 .work-slide.is-open .card-body { opacity: 1; transition: opacity 380ms ease; }
+
+/* Gemini: light-mode blue wash sampled from the native app reference.
+   The existing carousel still opens the field. */
+.gemini-art { container-type: size; background: #fff; }
+.gemini-composition {
+  --gemini-open: 1;
+  position: absolute; inset: 0; overflow: hidden;
+  background:
+    radial-gradient(ellipse 76% 51% at 40% 106%, #b8dcfd 7%, rgba(185, 221, 253, .64) 42%, rgba(185, 221, 253, 0) 100%),
+    radial-gradient(ellipse 88% 49% at 100% 93%, rgba(218, 237, 253, .75) 0%, rgba(218, 237, 253, 0) 100%),
+    linear-gradient(178deg, #faf9f9 42%, #f6f8fb 55%, #edf5fd 66%, #dfedfb 80%, #d6eafd 100%);
+}
+.card-art .gemini-logo {
+  inset: auto; top: 20%; left: 50%; width: 17%; height: auto;
+  transform: translateX(-50%); object-fit: contain;
+}
+.gemini-search {
+  position: absolute; left: 50%; top: 69%;
+  width: calc(13% + 51% * var(--gemini-open)); height: 14.05cqw;
+  transform: translateX(-50%); border-radius: 999px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 .27cqw 2.34cqw .15cqw rgba(57, 86, 110, .15);
+  transition: width var(--morph, 680ms) var(--carousel-ease, ease);
+}
+.work-viewport.is-dragging .gemini-search { transition: none; }
+.gemini-search-content {
+  position: absolute; inset: 0; display: flex; align-items: center;
+  padding: 0 8%; gap: 3.55cqw;
+  opacity: var(--gemini-open);
+  transition: opacity 220ms ease;
+}
+.gemini-search-label {
+  font-family: Arial, sans-serif; font-size: 3.65cqw; letter-spacing: -.032em;
+  color: #121212; white-space: nowrap; display: flex; align-items: center;
+  gap: .5cqw;
+}
+.gemini-prompt-icon {
+  width: 4.35cqw; height: 4.35cqw; flex: none; color: #0d0d0d;
+}
+.gemini-mic { margin-left: auto; }
+.gemini-caret {
+  display: inline-block; flex: none; width: max(1px, .26cqw); height: 1.13em;
+  border-radius: 1px; background: #286ae6;
+  animation: gemini-blink 1.08s step-end infinite;
+  animation-play-state: paused;
+}
+.work-slide.is-open .gemini-art.is-visible:not(.is-page-hidden) .gemini-caret { animation-play-state: running; }
+@keyframes gemini-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .gemini-search { width: 64%; transition: none; }
+  .gemini-search-content { opacity: 1; transition: none; }
+  .gemini-caret { animation: none; }
+}
+/* Long month-specific tenure labels wrap rather than collide on mobile. */
+.work-slide:nth-child(-n+2) .card-kicker { flex-wrap: wrap; gap: 5px 12px; }
 
 /* ===== About ===== */
 .about-wrap { max-width: 760px; }
@@ -1081,7 +1137,7 @@ body.is-loaded .hero h1 .dot {
   <div class="wrap work-head">
     <h2 class="section-title">Work<span class="dot">.</span></h2>
     <div class="head-controls">
-      <span class="counter" id="work-counter" aria-live="polite">01 / 10</span>
+      <span class="counter" id="work-counter" aria-live="polite">01 / 11</span>
       <button class="nav-btn" id="work-prev" type="button" aria-label="Previous project" disabled>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
           <path d="M9 2.5L4.5 7L9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1114,13 +1170,14 @@ body.is-loaded .hero h1 .dot {
 
     <div class="about-wrap about" data-expanded="false">
       <p>I&rsquo;m a design leader focused on 0&ndash;1 product work in both hardware/software and pure software environments &mdash; making hard new things real and useful at scale.</p>
-      <p>Currently I&rsquo;m senior director of design for one of <a href="https://www.sofi.com/" target="_blank" rel="noopener">SoFi</a>&rsquo;s three group business units, covering AI-in-product, global navigation, membership, growth, premium features and personal finance. Before this I led design for Cruise&rsquo;s ridehail consumer experience, and spent 10 years at <a href="https://facebook.design/" target="_blank" rel="noopener">Meta</a> &mdash; most recently building the experience design org for neural interfaces in their AR division.</p>
+      <p>Currently I&rsquo;m a design director at <a href="https://www.google.com/" target="_blank" rel="noopener">Google</a>, working on <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a> and supporting its agents platform. Before this I was senior director of design for one of <a href="https://www.sofi.com/" target="_blank" rel="noopener">SoFi</a>&rsquo;s three group business units, led design for Cruise&rsquo;s ridehail consumer experience, and spent 10 years at <a href="https://facebook.design/" target="_blank" rel="noopener">Meta</a> &mdash; most recently building the experience design org for neural interfaces in their AR division.</p>
       <p>I&rsquo;m invested most in products that do the greatest amount of good I can manage &mdash; human connection, underserved communities, trust &amp; safety, public information, and creating access to the previously inaccessible. I&rsquo;ve also co-founded two startups, advised others, and spent a few years at <a href="https://www.ideo.com/" target="_blank" rel="noopener">IDEO</a>.</p>
 
       <div id="about-more" class="about__more" aria-hidden="true">
         <div class="about__more-inner">
-          <h3>The work, in more detail</h3>
-          <p>I joined SoFi because it&rsquo;s a company uniquely positioned to create a powerful AI-in-product experience that creates groundbreaking access to the right information &amp; products to help you in your personal finance journey. In a world with increasing divides between the haves and have-nots, I&rsquo;ve found meaning in giving everyday people power at their fingertips previously only available to the wealthy.</p>
+          <h3>Since you're feeling expansive</h3>
+          <p>At the end of 2026 I joined Google to support the Gemini teams working on part of what I've felt are the highest-potential parts of frontier AI: long-running agents. AI's agentic ability to set upon tasks with trustable, auditable autonomy is an exciting part of enabling people to get work done; and I'm excited to be a part of this global conversation around how this technology fits into our lives. Few companies are as empowered to guide this dialog as ethically, as responsibly and as powerfully as Google.</p>
+          <p>From 2024 through October 2026, I was senior director of design for SoFi&rsquo;s Member Group Business Unit, covering AI-in-product, global navigation, membership, growth, premium features and personal finance. I joined SoFi because it&rsquo;s a company uniquely positioned to create a powerful AI-in-product experience that creates groundbreaking access to the right information &amp; products to help you in your personal finance journey. In a world with increasing divides between the haves and have-nots, I&rsquo;ve found meaning in giving everyday people power at their fingertips previously only available to the wealthy.</p>
           <p>In 2023 I briefly served as head of product design for Cruise&rsquo;s ridehail consumer experiences, covering roughly 80% of their business. I joined with the goal of helping scale to 13 new cities in the next year, supporting three novel car platforms, all interior and exterior vehicle user experiences, and our full phone app experiences.</p>
           <p>My decade at Meta was my longest chapter. I concluded with 2.5 years as head of experience design for a line of new &ldquo;neural interfaces&rdquo; products in the AR division &mdash; work that affected around 2,000 cross-functional employees, with 5 teams I built directly. Together we pushed the boundaries of novel input technology and filed over 12 patents in unique user interfaces.</p>
           <p>Earlier at Meta I supported multiple &ldquo;0&ndash;1&rdquo; product teams within Facebook App&rsquo;s Community Incubator group, and was a product lead for Meta&rsquo;s company-wide design education initiatives. Before that I supported Facebook&rsquo;s Events products and Local app, helping people spend more time with close friends and family in the real world. Our standalone Facebook Local app (and sibling tab within the Facebook app) had greater retention and stickiness than Yelp in the US, just before the pandemic hit&hellip; and killed global local discovery intent for the next three years. Those were interesting times.</p>
@@ -1135,7 +1192,7 @@ body.is-loaded .hero h1 .dot {
       <button class="about__toggle" type="button" aria-expanded="false" aria-controls="about-more" data-about-toggle>
         <span class="about__toggle-label">
           <span class="collapsed-label">Continue reading</span>
-          <span class="expanded-label">Collapse</span>
+          <span class="expanded-label">Back to brevity</span>
         </span>
         <span class="about__toggle-arrow" aria-hidden="true"></span>
       </button>
@@ -1405,7 +1462,8 @@ body.is-loaded .hero h1 .dot {
      (transform) animate the morph as one motion. */
   (function() {
     var projects = [
-      { img: 'assets/work_sofi.webp', scene: 'sofi', w: 1162, h: 776, year: '2024 — NOW', role: 'Sr. Director of Design', title: 'SoFi, Member Group Business Unit', body: "Leading product & content design across SoFi's horizontal group business unit spanning AI-in-product, navigation, premium features, growth and personal finance management." },
+      { img: 'assets/gemini-sparkle.png', gemini: true, w: 512, h: 512, year: 'NOV 2026 – NOW', role: 'Design Director', title: 'Google, Gemini', body: "Working on Gemini, supporting Google’s agents platform." },
+      { img: 'assets/work_sofi.webp', scene: 'sofi', w: 1162, h: 776, year: '2024 – OCT 2026', role: 'Sr. Director of Design', title: 'SoFi, Member Group Business Unit', body: "Led product & content design across SoFi's horizontal group business unit spanning AI-in-product, navigation, premium features, growth and personal finance management." },
       { img: 'assets/work_cruise.webp', scene: 'cruise', w: 1160, h: 772, year: '2023', role: 'Head of Ridehail Design', title: 'Cruise', body: "Head of product design for the ridehail consumer experience of Cruise, one of the foremost autonomous vehicle companies at the time. Responsible for 80% of the company's business, from in-car to app experiences. Spanned three vehicle platforms, a 13-city scaling plan, our apps and IVI." },
       { img: 'assets/work_rl.webp', scene: 'rl', w: 1740, h: 1158, year: '2021–23', role: 'Head of XD', title: 'Neural interfaces (AR)', body: "Head of Experiences Design for new neural interfaces product lines — and 5 new teams around them — within Meta's Augmented Reality division, creating the next great input mechanic and consumer devices. 12+ patents in novel inputs." },
       { img: 'assets/work_campus_bg.webp', phone: { src: 'assets/work_campus_phone.webp', box: [29.54, 0.345, 39.31, 99.655], screen: 'assets/work_campus_screen.webp', place: [51.15, 5.02, 29.42, 8.84] }, w: 1740, h: 1158, year: '2020–21', role: 'Founding Design Manager', title: 'Facebook Campus', body: "Supported a comprehensive new community product for college students within Facebook's Community Incubator. Launched its North American beta summer 2020 with 30 US universities, ramping to many more and exceeding our launch metric goals." },
@@ -1442,13 +1500,23 @@ body.is-loaded .hero h1 .dot {
         '<canvas class="card-phone3d" aria-hidden="true"></canvas>';
     }
 
+    function geminiArt() {
+      return '<div class="gemini-composition" role="img" aria-label="Gemini logo above a prompt reading Make me some agents">' +
+        '<img class="gemini-logo" src="assets/gemini-sparkle.png" width="512" height="512" alt="" aria-hidden="true" draggable="false"/>' +
+        '<div class="gemini-search" aria-hidden="true"><span class="gemini-search-content">' +
+          '<svg class="gemini-prompt-icon gemini-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path d="M12 4v16M4 12h16"/></svg>' +
+          '<span class="gemini-search-label">Make me some agents<span class="gemini-caret"></span></span>' +
+          '<svg class="gemini-prompt-icon gemini-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11.8a7 7 0 0 0 14 0M12 19v3"/></svg>' +
+        '</span></div></div>';
+    }
+
     track.innerHTML = projects.map(function(p, i) {
       var loadAttrs = i < 3 ? 'loading="eager"' + (i === 0 ? ' fetchpriority="high"' : '') : 'loading="lazy"';
       return '<li class="work-slide" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' of ' + projects.length + '">' +
         '<figure class="card">' +
           '<div class="card-media">' +
-            '<div class="card-art">' +
-              '<img src="' + p.img + '" alt="' + esc(p.title) + '" width="' + p.w + '" height="' + p.h + '" ' + loadAttrs + ' decoding="async" draggable="false"/>' +
+            '<div class="card-art' + (p.gemini ? ' gemini-art' : '') + '">' +
+              (p.gemini ? geminiArt() : '<img src="' + p.img + '" alt="' + esc(p.title) + '" width="' + p.w + '" height="' + p.h + '" ' + loadAttrs + ' decoding="async" draggable="false"/>') +
               (p.phone ? phoneImg(p.phone, loadAttrs) : '') +
             '</div>' +
           '</div>' +
@@ -1509,6 +1577,10 @@ body.is-loaded .hero h1 .dot {
       poseAt = at;
       if (phones3d) phones3d.setAt(at);
       if (scenes) scenes.setAt(at);
+      // Match the search pill to the carousel's actual fractional position,
+      // including pointer/touch drags, without scaling its type.
+      var gemini = slides[0].querySelector('.gemini-composition');
+      if (gemini) gemini.style.setProperty('--gemini-open', Math.max(0, 1 - Math.abs(at)));
     }
 
     /* Animated scenes for the other cards: loaded the same way; they play as
@@ -1516,6 +1588,16 @@ body.is-loaded .hero h1 .dot {
        with reduced motion the flat images stay. */
     var scenes = null;
     function setOpenScene(i) { if (scenes) scenes.setOpen(i); }
+    // The caret only blinks while this card is active and visible.
+    var geminiArtNode = slides[0].querySelector('.gemini-art');
+    if (geminiArtNode && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function(list) {
+        geminiArtNode.classList.toggle('is-visible', list[list.length - 1].isIntersecting);
+      }, { threshold: 0.15 }).observe(slides[0]);
+    }
+    document.addEventListener('visibilitychange', function() {
+      if (geminiArtNode) geminiArtNode.classList.toggle('is-page-hidden', document.hidden);
+    });
     (function() {
       if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
       var entries = [];
