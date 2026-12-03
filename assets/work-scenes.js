@@ -2,8 +2,8 @@
    Each card's picture is rebuilt from its original Figma layers (assets/scenes,
    see scripts/build_work_scenes.py) and animated with the Web Animations API.
    At rest every scene composites back to exactly the flat image it replaces.
-     - rl (Neural interfaces): a nerve signal runs up the forearm into the
-       wristband, which answers with a ripple through its rings. Loops.
+     - rl (Neural interfaces): the pinch lights up branching signals in the forearm;
+       the original wristband answers with a ripple through its rings. Loops.
      - premeta: the startup and IDEO logos slide out from under the J shield.
      - mada: the logo glides from center to its place, the carrot mic rises
        (its leaves wiggle as it lands) and the press logos pop in.
@@ -25,18 +25,7 @@ var BASE = new URL('./scenes/', import.meta.url).href;
 var SCENES = {
   rl: {
     size: [1740, 1158],
-    layers: [
-      { id: 'plate', src: 'rl/plate.webp', box: [0, 0, 100, 100] },
-      // the rings sit on the wrist with Figma's hard-light blend; the echoes
-      // are copies that ripple outward
-      { id: 'outerEcho', src: 'rl/ring-outer.webp', box: [30.879, -0.402, 36.207, 101.554], cls: 'sc-hl', hidden: true },
-      { id: 'innerEcho', src: 'rl/ring-inner.webp', box: [36.31, 12.25, 25.345, 76.252], cls: 'sc-hl', hidden: true },
-      { id: 'outer', src: 'rl/ring-outer.webp', box: [30.879, -0.402, 36.207, 101.554], cls: 'sc-hl' },
-      { id: 'inner', src: 'rl/ring-inner.webp', box: [36.31, 12.25, 25.345, 76.252], cls: 'sc-hl' },
-      // the spark starts on the glow already in the forearm (28.45%, 62.2%)
-      { id: 'spark', box: [24.95, 56.94, 7, 10.52], cls: 'sc-spark', hidden: true }
-    ],
-    loop: rlLoop
+    video: 'rl/pinch-hd.mp4'
   },
   premeta: {
     size: [1740, 1158],
@@ -103,48 +92,6 @@ var SCENES = {
 
 function frames(el, kf, opts) {
   return el.animate(kf, Object.assign({ fill: 'both' }, opts));
-}
-
-// Neural interfaces: 3.6s cycle. The spark accelerates along the fibres into
-// the band (0–29%), flares, and the rings ripple: each swells, dips and
-// settles while a copy of it spreads out and fades. The outer ring follows
-// the inner by a beat.
-function rlLoop(L) {
-  var cycle = { duration: 3600, iterations: Infinity, fill: 'none' };
-  // spark travel in units of its own box: to (44.5%, 56.1%) of the stage
-  var end = 'translate(229.3%, -58%)';
-  return [
-    frames(L.spark, [
-      { offset: 0, opacity: 0, transform: 'translate(0, 0) scale(0.5)', easing: 'linear' },
-      { offset: 0.06, opacity: 1, transform: 'translate(13%, -3.4%) scale(0.85)', easing: 'cubic-bezier(0.5, 0, 0.9, 0.7)' },
-      { offset: 0.29, opacity: 1, transform: end + ' scale(1)', easing: 'ease-out' },
-      { offset: 0.34, opacity: 0, transform: end + ' scale(1.9)' },
-      { offset: 1, opacity: 0, transform: end + ' scale(1.9)' }
-    ], cycle),
-    frames(L.inner, pulse(0.29, 1.09, 0.975), cycle),
-    frames(L.outer, pulse(0.33, 1.07, 0.98), cycle),
-    frames(L.innerEcho, echo(0.29, 0.9, 1.34), cycle),
-    frames(L.outerEcho, echo(0.33, 0.75, 1.24), cycle)
-  ];
-}
-function pulse(at, up, dip) {
-  return [
-    { offset: 0, transform: 'scale(1)' },
-    { offset: at, transform: 'scale(1)', easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
-    { offset: at + 0.07, transform: 'scale(' + up + ')', easing: 'ease-in-out' },
-    { offset: at + 0.18, transform: 'scale(' + dip + ')', easing: 'ease-in-out' },
-    { offset: at + 0.28, transform: 'scale(1)' },
-    { offset: 1, transform: 'scale(1)' }
-  ];
-}
-function echo(at, peak, grow) {
-  return [
-    { offset: 0, opacity: 0, transform: 'scale(1)' },
-    { offset: at, opacity: 0, transform: 'scale(1)' },
-    { offset: at + 0.015, opacity: peak, transform: 'scale(1.02)', easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' },
-    { offset: at + 0.34, opacity: 0, transform: 'scale(' + grow + ')' },
-    { offset: 1, opacity: 0, transform: 'scale(' + grow + ')' }
-  ];
 }
 
 // Pre-Meta: both logos start shrunk behind the shield's center and slide out
@@ -282,6 +229,38 @@ function Scene(entry) {
   stage.style.setProperty('--ar', def.size[0] / def.size[1]);
   if (def.color) stage.style.background = def.color;
   root.appendChild(stage);
+  if (def.video) {
+    // Keep the poster visible until a real frame plays. A blocked or failed
+    // autoplay, reduced motion, or a closed card leaves that poster intact.
+    var video = document.createElement('video');
+    video.className = 'sc-layer';
+    video.setAttribute('aria-hidden', 'true');
+    video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none';
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.loop = true;
+    video.preload = 'none';
+    stage.appendChild(video);
+    entry.art.appendChild(root);
+    this.video = video;
+    this.videoVisible = false;
+    this.open = false;
+    this.timer = null;
+    this.motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var selfVideo = this;
+    video.addEventListener('playing', function() {
+      if (selfVideo.canPlayVideo()) entry.art.classList.add('has-scene');
+    });
+    video.addEventListener('error', function() {
+      entry.art.classList.remove('has-scene');
+    });
+    document.addEventListener('visibilitychange', function() { selfVideo.syncVideo(); });
+    if (this.motion.addEventListener) this.motion.addEventListener('change', function() { selfVideo.syncVideo(); });
+    this.ready = Promise.resolve();
+    return;
+  }
   this.L = {};
   build(stage, def.layers, this.L);
   entry.art.appendChild(root);
@@ -312,7 +291,34 @@ function Scene(entry) {
   });
 }
 
+Scene.prototype.canPlayVideo = function() {
+  return this.open && this.videoVisible && !document.hidden && !this.motion.matches;
+};
+
+Scene.prototype.syncVideo = function() {
+  var video = this.video;
+  if (!this.canPlayVideo()) {
+    video.pause();
+    if (!this.open || this.motion.matches) this.art.classList.remove('has-scene');
+    return;
+  }
+  if (!video.hasAttribute('src')) video.src = BASE + this.def.video;
+  var art = this.art;
+  var attempt = video.play();
+  if (attempt && attempt.catch) attempt.catch(function() {
+    if (video.paused) art.classList.remove('has-scene');
+  });
+};
+
 Scene.prototype.setOpen = function(open, visible, delay) {
+  if (this.video) {
+    var wasOpen = this.open;
+    this.open = open;
+    this.videoVisible = visible;
+    this.syncVideo();
+    if (wasOpen && !open && this.video.readyState) this.video.currentTime = 0;
+    return;
+  }
   if (open === this.open) return;
   this.open = open;
   clearTimeout(this.timer);
@@ -355,6 +361,13 @@ Scene.prototype.stop = function() {
 };
 
 Scene.prototype.setVisible = function(visible) {
+  if (this.video) {
+    if (this.videoVisible !== visible) {
+      this.videoVisible = visible;
+      this.syncVideo();
+    }
+    return;
+  }
   if (!this.running) return;
   this.anims.forEach(function(a) {
     if (visible && a.playState === 'paused') a.play();
