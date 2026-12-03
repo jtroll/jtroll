@@ -535,16 +535,46 @@ h1, h2, h3, h4 { margin: 0; font-weight: 700; }
    morph settles; the outgoing body pops out fast. */
 .work-slide.is-open .card-body { opacity: 1; transition: opacity 380ms ease; }
 
-/* Gemini: light-mode blue wash sampled from the native app reference.
-   The existing carousel still opens the field. */
+/* Gemini: the soft radial sweep replaces the original bottom wash. */
 .gemini-art { container-type: size; background: #fff; }
 .gemini-composition {
   --gemini-open: 1;
   position: absolute; inset: 0; overflow: hidden;
-  background:
-    radial-gradient(ellipse 76% 51% at 40% 106%, #b8dcfd 7%, rgba(185, 221, 253, .64) 42%, rgba(185, 221, 253, 0) 100%),
-    radial-gradient(ellipse 88% 49% at 100% 93%, rgba(218, 237, 253, .75) 0%, rgba(218, 237, 253, 0) 100%),
-    linear-gradient(178deg, #faf9f9 42%, #f6f8fb 55%, #edf5fd 66%, #dfedfb 80%, #d6eafd 100%);
+  background: #faf9f9;
+}
+@property --gemini-bloom-core { syntax: "<color>"; inherits: false; initial-value: #a4cafe; }
+@property --gemini-bloom-halo { syntax: "<color>"; inherits: false; initial-value: #b5d1fd; }
+.gemini-composition::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 83% 71% at 50% 104%,
+    var(--gemini-bloom-core, #a4cafe) 0%, var(--gemini-bloom-halo, #b5d1fd) 30%, transparent 100%);
+}
+.card-art .gemini-logo, .gemini-search { z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .gemini-composition::before {
+    animation: gemini-radial-cycle 8.4s linear infinite paused;
+  }
+  .work-slide.is-open .gemini-art.is-visible:not(.is-page-hidden) .gemini-composition::before {
+    animation-play-state: running;
+  }
+}
+@keyframes gemini-radial-cycle {
+  0.000% { --gemini-bloom-core: #a4cafe; --gemini-bloom-halo: #b5d1fd; }
+  17.262% { --gemini-bloom-core: #a3cafe; --gemini-bloom-halo: #b3d3fe; }
+  23.214% { --gemini-bloom-core: #a5ccfe; --gemini-bloom-halo: #b2d4fd; }
+  29.167% { --gemini-bloom-core: #a6d3fa; --gemini-bloom-halo: #b3d9f7; }
+  35.119% { --gemini-bloom-core: #a0dee9; --gemini-bloom-halo: #b0e2e6; }
+  41.071% { --gemini-bloom-core: #aee9c3; --gemini-bloom-halo: #b6ead3; }
+  47.024% { --gemini-bloom-core: #bbecb7; --gemini-bloom-halo: #c8efc3; }
+  52.976% { --gemini-bloom-core: #ccedab; --gemini-bloom-halo: #d6f0b8; }
+  58.929% { --gemini-bloom-core: #f3f19a; --gemini-bloom-halo: #eff1ac; }
+  64.881% { --gemini-bloom-core: #fee79a; --gemini-bloom-halo: #feeaaa; }
+  70.833% { --gemini-bloom-core: #fdd8ac; --gemini-bloom-halo: #fbdac1; }
+  76.786% { --gemini-bloom-core: #f6bee5; --gemini-bloom-halo: #f5cce0; }
+  82.738% { --gemini-bloom-core: #e2bef2; --gemini-bloom-halo: #e6c7f3; }
+  88.690% { --gemini-bloom-core: #ccc2f5; --gemini-bloom-halo: #d3caf7; }
+  94.643% { --gemini-bloom-core: #b9c7fa; --gemini-bloom-halo: #c4cefa; }
+  100.000% { --gemini-bloom-core: #a4cafe; --gemini-bloom-halo: #b5d1fd; }
 }
 .card-art .gemini-logo {
   inset: auto; top: 20%; left: 50%; width: 17%; height: auto;
