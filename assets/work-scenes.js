@@ -2,8 +2,8 @@
    Each card's picture is rebuilt from its original Figma layers (assets/scenes,
    see scripts/build_work_scenes.py) and animated with the Web Animations API.
    At rest every scene composites back to exactly the flat image it replaces.
-     - rl (Neural interfaces): the pinch lights up branching signals in the forearm;
-       the original wristband answers with a ripple through its rings. Loops.
+     - rl (Neural interfaces): a signal passes the wristband and triggers the pinch;
+       the device answers with expanding rings. Loops over a separate plate.
      - premeta: the startup and IDEO logos slide out from under the J shield.
      - mada: the logo glides from center to its place, the carrot mic rises
        (its leaves wiggle as it lands) and the press logos pop in.
@@ -24,8 +24,9 @@ var BASE = new URL('./scenes/', import.meta.url).href;
 // the flat image does.
 var SCENES = {
   rl: {
-    size: [1740, 1158],
-    video: 'rl/pinch-hd.mp4'
+    size: [1536, 1024],
+    video: 'rl/neural-pulse.webm',
+    fallback: 'rl/neural-pulse-loop.webp'
   },
   premeta: {
     size: [1740, 1158],
@@ -251,10 +252,26 @@ function Scene(entry) {
     this.motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     var selfVideo = this;
     video.addEventListener('playing', function() {
-      if (selfVideo.canPlayVideo()) entry.art.classList.add('has-scene');
+      if (!selfVideo.canPlayVideo() || selfVideo.imageLoop) return;
+      if (def.fallback && !selfVideo.alphaVerified) {
+        // Some decoders play VP9 but discard alpha. Do not show an opaque plate.
+        try {
+          var sample = document.createElement('canvas');
+          sample.width = sample.height = 1;
+          var ctx = sample.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(video, 20, 20, 1, 1, 0, 0, 1, 1);
+          selfVideo.alphaVerified = ctx.getImageData(0, 0, 1, 1).data[3] < 16;
+        } catch (e) {}
+        if (!selfVideo.alphaVerified) {
+          selfVideo.useImageLoop();
+          return;
+        }
+      }
+      entry.art.classList.add('has-scene');
     });
     video.addEventListener('error', function() {
-      entry.art.classList.remove('has-scene');
+      if (def.fallback) selfVideo.useImageLoop();
+      else entry.art.classList.remove('has-scene');
     });
     document.addEventListener('visibilitychange', function() { selfVideo.syncVideo(); });
     if (this.motion.addEventListener) this.motion.addEventListener('change', function() { selfVideo.syncVideo(); });
@@ -295,18 +312,48 @@ Scene.prototype.canPlayVideo = function() {
   return this.open && this.videoVisible && !document.hidden && !this.motion.matches;
 };
 
+Scene.prototype.useImageLoop = function() {
+  if (this.imageLoop) return;
+  var self = this;
+  var img = document.createElement('img');
+  img.alt = '';
+  img.style.cssText = this.video.style.cssText;
+  img.className = 'sc-layer';
+  this.imageLoop = img;
+  this.video.pause();
+  this.video.removeAttribute('src');
+  this.video.load();
+  this.video.replaceWith(img);
+  img.addEventListener('load', function() {
+    if (self.canPlayVideo() && img.hasAttribute('src')) self.art.classList.add('has-scene');
+  });
+  img.addEventListener('error', function() { self.art.classList.remove('has-scene'); });
+  this.syncVideo();
+};
+
 Scene.prototype.syncVideo = function() {
   var video = this.video;
-  if (!this.canPlayVideo()) {
+  var canPlay = this.canPlayVideo();
+  if (this.imageLoop) {
+    if (!canPlay) {
+      this.imageLoop.removeAttribute('src');
+      this.art.classList.remove('has-scene');
+    } else if (!this.imageLoop.hasAttribute('src')) {
+      this.imageLoop.src = BASE + this.def.fallback;
+    }
+    return;
+  }
+  if (!canPlay) {
     video.pause();
     if (!this.open || this.motion.matches) this.art.classList.remove('has-scene');
     return;
   }
   if (!video.hasAttribute('src')) video.src = BASE + this.def.video;
-  var art = this.art;
+  var self = this;
   var attempt = video.play();
-  if (attempt && attempt.catch) attempt.catch(function() {
-    if (video.paused) art.classList.remove('has-scene');
+  if (attempt && attempt.catch) attempt.catch(function(e) {
+    if (video.paused) self.art.classList.remove('has-scene');
+    if (e && e.name === 'NotSupportedError' && self.def.fallback) self.useImageLoop();
   });
 };
 
