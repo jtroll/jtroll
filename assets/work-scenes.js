@@ -25,8 +25,8 @@ var BASE = new URL('./scenes/', import.meta.url).href;
 var SCENES = {
   rl: {
     size: [1536, 1024],
-    video: 'rl/neural-pulse.webm',
-    fallback: 'rl/neural-pulse-loop.webp'
+    video: 'rl/neural-contact.webm',
+    fallback: 'rl/neural-contact-loop.webp'
   },
   premeta: {
     size: [1740, 1158],
