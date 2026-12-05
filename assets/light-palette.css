@@ -1,0 +1,25 @@
+/* Shared light palette for portfolio chrome. */
+:root {
+  --ink: #001C2F;
+  --ink-2: #2B3A47;
+  --ink-3: #52616D;
+  --muted: #596A77;
+  --red: #D1293D;
+  --red-deep: #A92626;
+  --paper: #F8F9FA;
+  --paper-2: #EEF1F3;
+  --surface-raised: #FFFFFF;
+  --rule: #D9DFE3;
+  --rule-strong: #B9C3CA;
+  --control-stroke: #788691;
+  --control-hover: #0A2C45;
+  --nav-glass: rgb(248 249 250 / 90%);
+  --overlay-text: #F8F9FA;
+  --overlay-muted: #D8DEE2;
+  --overlay-control: rgb(248 249 250 / 12%);
+  --overlay-hover: rgb(248 249 250 / 22%);
+}
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--red-deep);
+  outline-offset: 3px;
+}

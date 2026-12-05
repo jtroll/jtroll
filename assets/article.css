@@ -1,3 +1,4 @@
+@import url("./light-palette.css");
 /* ============================================================
    Article page styles
    Shared by every self-hosted article under /writing/.
@@ -6,16 +7,6 @@
    ============================================================ */
 
 :root {
-  --ink: #001C2F;
-  --ink-2: #2B3A47;
-  --ink-3: #5C6B77;
-  --muted: #687B88;
-  --red: #D1293D;
-  --red-deep: #A92626;
-  --paper: #FAF8F5;
-  --paper-2: #F2EEE8;
-  --rule: rgba(0, 28, 47, 0.08);
-  --rule-strong: rgba(0, 28, 47, 0.16);
   --sans: 'Archivo', system-ui, sans-serif;
   --serif: 'Source Serif 4', Georgia, serif;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -219,7 +210,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 700; }
 }
 .article-next-card {
   display: block;
-  background: #FFFFFF; border: 1px solid var(--rule); border-radius: 8px;
+  background: var(--surface-raised); border: 1px solid var(--rule); border-radius: 8px;
   overflow: hidden;
   transition: border-color 200ms, transform 200ms;
 }
