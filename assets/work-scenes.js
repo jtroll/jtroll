@@ -422,6 +422,11 @@ Scene.prototype.setVisible = function(visible) {
   });
 };
 
+// Keep the nose inside the collapsed center crop when Gemini is selected.
+function driveTarget(index, position) {
+  return Math.min(index - position, 1.45);
+}
+
 Scene.prototype.place = function() {
   var x = -this.p * DRIVE;                       // stage widths
   var turn = x / TYRE * 180 / Math.PI;
@@ -439,7 +444,7 @@ function frame(t) {
   var busy = false;
   scenes.forEach(function(s) {
     if (!s.def.drive) return;
-    s.target = s.index - at;
+    s.target = driveTarget(s.index, at);
     var a = SPRING.k * (s.target - s.p) - SPRING.c * s.v;
     s.v += a * dt; s.p += s.v * dt;
     s.ax = -a * DRIVE;                           // car acceleration, stage widths / s^2
@@ -456,7 +461,7 @@ export function init(entries, opts) {
   openIndex = opts.open || 0;
   scenes = entries.filter(function(e) { return SCENES[e.name]; }).map(function(e) { return new Scene(e); });
   scenes.forEach(function(s) {
-    if (s.def.drive) { s.p = s.target = s.index - at; s.v = 0; s.ax = 0; }
+    if (s.def.drive) { s.p = s.target = driveTarget(s.index, at); s.v = 0; s.ax = 0; }
     s.ready.then(function() { s.setOpen(s.index === openIndex, onScreen, 0); });
   });
   return {
