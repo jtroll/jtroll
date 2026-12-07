@@ -11,7 +11,8 @@ exported as PNG with the other layers hidden:
                         and mic (Carrot mic with Leaves hidden)
   sofi/plate_raw.png    work_00_sofi with the hand hidden, 2x
   sofi/hand.png         the hand, 2x
-Cruise is a single photo, so it is cut from assets/work_cruise.webp.
+Cruise uses an art-directed studio floor and transparent photographic cutouts.
+Its static poster is assembled from the same layers as its animated scene.
 
 Every scene recomposites to its flat assets/work_*.webp at rest; the box
 numbers printed here are what assets/work-scenes.js uses.
@@ -168,53 +169,25 @@ def build_sofi(raw):
     save(np.concatenate([h[:-2], np.repeat(last[None], 42, 0)], 0), 'sofi/hand.webp')
 
 
-# ---------- Cruise: cut the car out of the photo ----------
+# ---------- Cruise: composite the finished scene at its parked position ----------
 def build_cruise():
-    P = load(os.path.join(ROOT, 'assets', 'work_cruise.webp'), 'RGB')
-    H, W = P.shape[:2]
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    flat = np.array([22, 29, 40], np.float32)  # the backdrop above the floor
-    body = ((np.abs(P - flat).max(2) > 9) & (yy >= 230) & (yy <= 556) & (xx >= 180) & (xx <= 960)).astype(np.uint8)
-    body = cv2.morphologyEx(body, cv2.MORPH_CLOSE, np.ones((11, 11), np.uint8))
-    n, lab, st, _ = cv2.connectedComponentsWithStats(body)
-    body = fill_holes(lab == 1 + np.argmax(st[1:, 4])).astype(np.float32)
-    # contact shadow under the car rides along with it (kept clear of the logo)
-    x0, x1 = 196, 905
-    sk = ((xx >= x0) & (xx <= x1) & (yy >= 480) & (yy <= 606)).astype(np.float32)
-    sk *= np.clip((606 - yy) / 44, 0, 1) * np.clip((xx - x0) / 28, 0, 1) * np.clip((x1 - xx) / 28, 0, 1)
-    alpha = np.clip(np.maximum(cv2.GaussianBlur(cv2.dilate(body, np.ones((5, 5), np.uint8)), (0, 0), 1.0), sk), 0, 1)
-    # plate: inpaint the hole at quarter size (smooth), backdrop exact above the floor
-    hole = ((cv2.dilate(body, np.ones((13, 13), np.uint8)) > 0) | (sk > 0.002)).astype(np.uint8)
-    src = P.copy()
-    src[((xx - 998) ** 2 + (yy - 612) ** 2) < 74 ** 2] = np.median(P[(yy > 600) & (yy < 680) & (xx > 860) & (xx < 920)], 0)
-    small = cv2.resize(src, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
-    hs = cv2.dilate(cv2.resize(hole, (W // 4, H // 4), interpolation=cv2.INTER_NEAREST), np.ones((3, 3), np.uint8))
-    inp = cv2.GaussianBlur(cv2.inpaint(np.clip(small, 0, 255).astype(np.uint8), hs, 6, cv2.INPAINT_TELEA).astype(np.float32), (0, 0), 1.5)
-    up = cv2.resize(inp, (W, H), interpolation=cv2.INTER_CUBIC)
-    wf = np.clip((yy - 470) / 90, 0, 1)[..., None]
-    fill = flat * (1 - wf) + up * wf + np.random.default_rng(3).normal(size=(H, W, 1)).astype(np.float32) * 0.75 * wf
-    reg = np.clip(cv2.GaussianBlur(hole.astype(np.float32), (0, 0), 2.5), 0, 1)[..., None]
-    save(P * (1 - reg) + fill * reg, 'cruise/plate.webp', plate=True)
-    ys, xs = np.where(alpha > 0.004)
-    cx0, cx1, cy0, cy1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-    print('cruise car box px', cx0, cy0, cx1 - cx0, cy1 - cy0)
-    save(np.dstack([P, alpha * 255])[cy0:cy1, cx0:cx1], 'cruise/car.webp')
+    folder = os.path.join(OUT, 'cruise')
+    with Image.open(os.path.join(folder, 'plate.webp')) as plate:
+        poster = plate.convert('RGBA')
 
-    def disc(cx, cy, R, feather, name, box=None):
-        if box:
-            X0, Y0, X1, Y1 = box[0], box[1], box[0] + box[2], box[1] + box[3]
-        else:
-            X0, Y0 = int(np.floor(cx - R - 2)), int(np.floor(cy - R - 2))
-            X1, Y1 = int(np.ceil(cx + R + 2)), int(np.ceil(cy + R + 2))
-        ry, rx = np.mgrid[Y0:Y1, X0:X1].astype(np.float32)
-        a = np.clip((R - np.sqrt((rx - cx) ** 2 + (ry - cy) ** 2)) / feather + 0.5, 0, 1)
-        print(name, 'box px', X0, Y0, X1 - X0, Y1 - Y0)
-        save(np.dstack([P[Y0:Y1, X0:X1], a * 255]), name)
+    # Source-pixel coordinates of the 1160 x 772 stage in work-scenes.js.
+    # The contact shadow is part of the moving car layer.
+    for name, position in [
+        ('car', (183, 248)),
+        ('wheel-rear', (285, 450)),
+        ('wheel-front', (765, 450)),
+        ('logo', (921, 533)),
+    ]:
+        with Image.open(os.path.join(folder, name + '.webp')) as layer:
+            poster.alpha_composite(layer.convert('RGBA'), position)
 
-    # hubs (four-fold; centers found by rotational self-match), 47px radius
-    disc(334.5, 499.0, 47, 2, 'cruise/wheel-rear.webp')
-    disc(814.5, 499.0, 47, 2, 'cruise/wheel-front.webp')
-    disc(1007.5, 619.5, 83.5, 3, 'cruise/logo.webp', box=(921, 533, 174, 174))
+    poster.convert('RGB').save(os.path.join(ROOT, 'assets', 'work_cruise.webp'),
+                               'WEBP', lossless=True, method=6)
 
 
 if __name__ == '__main__':
