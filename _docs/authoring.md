@@ -4,7 +4,7 @@ Edit `_includes/site-footer.html` or `_includes/site-header.html` once to change
 
 ## Add an essay
 
-Create a Markdown file such as `writing/building-a-prototype.md`. Its front matter and body are the source for the article, listing, and share preview.
+Publish new essays on jtroll.com by creating a Markdown file such as `writing/building-a-prototype.md`. Its front matter and body are the source for the article, listing, and share preview.
 
 ```markdown
 ---
@@ -19,7 +19,7 @@ Start the essay here.
 
 To add a hero and share image, set `image` to a root-relative asset path and supply `image_alt`, `image_width`, and `image_height`. To keep an existing address, set `permalink` explicitly. HTML bodies also work.
 
-The homepage features the two newest local essays and lists earlier ones underneath. The article layout recommends the next older local essay. For a curated external recommendation, set `next_external` to an entry ID in `_data/external_writing.yml`. That file also supplies the external links in the Writing section.
+The homepage features the two newest local essays and lists earlier ones underneath. The article layout recommends the next older local essay. For a curated external recommendation, set `next_external` to an entry ID in `_data/external_writing.yml`. That file preserves the earlier Medium links in the same Writing section. Links to self-hosted essays use → and links to external essays use ↗.
 
 ## Add a project page
 

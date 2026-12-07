@@ -1,0 +1,5 @@
+{% if include.external %}
+  <span class="{{ include.class }}" role="img" aria-label="External link, opens in a new tab">↗</span>
+{% else %}
+  <span class="{{ include.class }}" aria-hidden="true">→</span>
+{% endif %}

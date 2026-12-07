@@ -5,14 +5,14 @@
   {% endif %}
   <div class="writing-card-body">
     <div class="writing-card-meta">
-      {% if include.latest %}<span class="writing-latest">Latest essay</span>{% else %}<span class="kicker">Essay{% if essay.source %} · {{ essay.source | escape }}{% endif %}</span>{% endif %}
+      {% if include.latest %}<span class="writing-latest">Latest essay</span>{% else %}<span class="kicker">Essay</span>{% endif %}
       {% if essay.minutes %}<span class="read">{{ essay.minutes }} MIN</span>{% endif %}
     </div>
     <h3 class="writing-card-title">{{ essay.title | escape }}</h3>
     {% if essay.summary %}<p class="writing-card-excerpt">{{ essay.summary | escape }}</p>{% endif %}
     <span class="writing-card-link">
-      {% if essay.source %}<span>Read on {{ essay.source | escape }}</span><span class="arrow">↗</span>
-      {% else %}<span>Read essay</span><span class="arrow">→</span>{% endif %}
+      <span>Read essay</span>
+      {% include writing-arrow.html external=essay.source class="arrow" %}
     </span>
   </div>
 </a>
