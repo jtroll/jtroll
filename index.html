@@ -372,7 +372,10 @@ h1, h2, h3, h4 { margin: 0; font-weight: 700; }
   cursor: grab;
 }
 .work-viewport.is-dragging { cursor: grabbing; }
-.work-viewport:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; border-radius: 4px; }
+.work-viewport:focus { outline: none; }
+#work:has(.work-viewport:focus-visible) .counter {
+  outline: 2px solid var(--red-deep); outline-offset: 4px; border-radius: 2px;
+}
 
 .work-track {
   display: flex;
@@ -532,6 +535,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 700; }
 .gemini-art { container-type: size; background: #fff; }
 .gemini-composition {
   --gemini-open: 1;
+  --gemini-settle: var(--carousel-ease);
   position: absolute; inset: 0; overflow: hidden;
   background: #faf9f9;
 }
@@ -569,26 +573,34 @@ h1, h2, h3, h4 { margin: 0; font-weight: 700; }
   94.643% { --gemini-bloom-core: #b9c7fa; --gemini-bloom-halo: #c4cefa; }
   100.000% { --gemini-bloom-core: #a4cafe; --gemini-bloom-halo: #b5d1fd; }
 }
+.work-slide.is-open .gemini-composition {
+  --gemini-settle: cubic-bezier(.22, 1.48, .42, 1);
+}
 .card-art .gemini-logo {
   inset: auto; top: 20%; left: 50%; width: 17%; height: auto;
-  transform: translateX(-50%); object-fit: contain;
+  /* At rest, bridge the distance from the open pose to the middle of the artwork. */
+  transform: translate(-50%, calc((30cqh - 50%) * (1 - var(--gemini-open))));
+  transition: transform var(--morph) var(--gemini-settle);
+  object-fit: contain;
 }
 .gemini-search {
   position: absolute; left: 50%; top: 69%;
   width: calc(13% + 51% * var(--gemini-open)); height: 14.05cqw;
-  transform: translateX(-50%) scale(.7); border-radius: 999px;
+  transform: translateX(-50%) scale(calc(.42 + .28 * var(--gemini-open)));
+  opacity: var(--gemini-open); border-radius: 999px;
   overflow: hidden;
   background: #fff;
   box-shadow: 0 .27cqw 2.34cqw .15cqw rgba(57, 86, 110, .15);
-  transition: width var(--morph, 680ms) var(--carousel-ease, ease);
+  transition: width var(--morph) var(--carousel-ease),
+              transform var(--morph) var(--gemini-settle), opacity 180ms ease;
 }
-.work-viewport.is-dragging .gemini-search { transition: none; }
 .gemini-search-content {
   position: absolute; inset: 0; display: flex; align-items: center;
   padding: 0 8%; gap: 3.55cqw;
   opacity: var(--gemini-open);
   transition: opacity 220ms ease;
 }
+.work-carousel.no-anim :is(.gemini-logo, .gemini-search, .gemini-search-content) { transition: none; }
 .gemini-search-label {
   font-family: Arial, sans-serif; font-size: 3.65cqw; letter-spacing: -.032em;
   color: #121212; white-space: nowrap; display: flex; align-items: center;
@@ -607,8 +619,6 @@ h1, h2, h3, h4 { margin: 0; font-weight: 700; }
 .work-slide.is-open .gemini-art.is-visible:not(.is-page-hidden) .gemini-caret { animation-play-state: running; }
 @keyframes gemini-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .gemini-search { width: 64%; transition: none; }
-  .gemini-search-content { opacity: 1; transition: none; }
   .gemini-caret { animation: none; }
 }
 /* Long month-specific tenure labels wrap rather than collide on mobile. */
@@ -1532,7 +1542,7 @@ body.is-loaded .hero h1 .dot {
     }
 
     function geminiArt() {
-      return '<div class="gemini-composition" role="img" aria-label="Gemini logo above a prompt reading Make me some agents">' +
+      return '<div class="gemini-composition" role="img">' +
         '<img class="gemini-logo" src="assets/gemini-sparkle.png" width="512" height="512" alt="" aria-hidden="true" draggable="false"/>' +
         '<div class="gemini-search" aria-hidden="true"><span class="gemini-search-content">' +
           '<svg class="gemini-prompt-icon gemini-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path d="M12 4v16M4 12h16"/></svg>' +
@@ -1563,6 +1573,7 @@ body.is-loaded .hero h1 .dot {
     var slides = Array.prototype.slice.call(track.children);
     var titles = slides.map(function(s) { return s.querySelector('.card-title'); });
     var bodies = slides.map(function(s) { return s.querySelector('.card-body'); });
+    var gemini = track.querySelector('.gemini-composition');
     var N = slides.length;
     var index = 0;
 
@@ -1608,9 +1619,7 @@ body.is-loaded .hero h1 .dot {
       poseAt = at;
       if (phones3d) phones3d.setAt(at);
       if (scenes) scenes.setAt(at);
-      // Match the search pill to the carousel's actual fractional position,
-      // including pointer/touch drags, without scaling its type.
-      var gemini = slides[0].querySelector('.gemini-composition');
+      // Both the sparkle and the prompt follow the gesture between settled poses.
       if (gemini) gemini.style.setProperty('--gemini-open', Math.max(0, 1 - Math.abs(at)));
     }
 
@@ -1721,6 +1730,8 @@ body.is-loaded .hero h1 .dot {
         bodies[i].style.width = widthFor(i) + 'px';
         slides[i].classList.toggle('is-open', i === index);
       }
+      if (gemini) gemini.setAttribute('aria-label', index === 0
+        ? 'Gemini logo above a prompt reading Make me some agents' : 'Gemini logo');
       setPoses(index);
       setOpenScene(index);
       track.style.transform = 'translate3d(' + offsetFor(index) + 'px, 0, 0)';
