@@ -1,0 +1,54 @@
+---
+layout: site
+stylesheet: /assets/article.css
+script: /assets/article.js
+---
+<div class="reading-progress" aria-hidden="true"><div class="reading-progress__bar" id="reading-progress-bar"></div></div>
+<main>
+  <article class="article">
+    <div class="wrap">
+      {% if page.image %}
+      <figure class="article-hero">
+        <img src="{{ page.image | relative_url }}" alt="{{ page.image_alt | escape }}"{% if page.image_width %} width="{{ page.image_width }}"{% endif %}{% if page.image_height %} height="{{ page.image_height }}"{% endif %}/>
+      </figure>
+      {% endif %}
+
+      <header class="article-column">
+        <span class="article-kicker">Essay</span>
+        <h1 class="article-title">{{ page.title | escape }}<span class="dot">.</span></h1>
+        <div class="article-meta">
+          {% if page.published_on %}<time class="article-date" datetime="{{ page.published_on | date: '%Y-%m-%d' }}">{{ page.published_on | date: '%B %-d, %Y' }}</time>{% endif %}
+          <button class="share-btn" type="button" data-share>
+            <span class="share-icon" aria-hidden="true">↗</span>
+            <span class="share-btn-label">Share</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="article-body article-column">
+        {{ content }}
+      </div>
+      <div class="article-back">
+        <a class="back-home" href="/" aria-label="Back to homepage">
+          <span class="back-arrow" aria-hidden="true">←</span>
+          <span>Back home</span>
+        </a>
+      </div>
+
+      {% if page.next_external %}
+        {% assign next_essay = site.data.external_writing | where: 'id', page.next_external | first %}
+      {% else %}
+        {% assign essays = site.pages | where: 'layout', 'article' | sort: 'published_on' | reverse %}
+        {% for essay in essays %}
+          {% if essay.url == page.url %}{% assign next_essay = essays[forloop.index] %}{% break %}{% endif %}
+        {% endfor %}
+      {% endif %}
+      {% if next_essay %}
+      <footer class="article-column article-next">
+        <span class="article-next-label">Read next</span>
+        {% include writing-card.html essay=next_essay %}
+      </footer>
+      {% endif %}
+    </div>
+  </article>
+</main>

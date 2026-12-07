@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include site-head.html %}
+</head>
+<body>
+  {% include site-header.html %}
+  {{ content }}
+  {% include site-footer.html %}
+  <script src="/assets/footer.js"></script>
+  {% assign script = page.script | default: layout.script %}
+  {% if script %}<script src="{{ script | relative_url }}"></script>{% endif %}
+</body>
+</html>

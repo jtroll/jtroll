@@ -1,0 +1,18 @@
+{% assign essay = include.essay %}
+<a class="writing-card {% if essay.source %}is-external{% else %}is-local{% endif %}" href="{{ essay.url | escape }}"{% if essay.source %} target="_blank" rel="noopener"{% endif %}>
+  {% if essay.image %}
+  <div class="writing-card-image"><img src="{{ essay.image | relative_url }}" alt=""{% if essay.image_width %} width="{{ essay.image_width }}"{% endif %}{% if essay.image_height %} height="{{ essay.image_height }}"{% endif %} loading="lazy"/></div>
+  {% endif %}
+  <div class="writing-card-body">
+    <div class="writing-card-meta">
+      {% if include.latest %}<span class="writing-latest">Latest essay</span>{% else %}<span class="kicker">Essay{% if essay.source %} · {{ essay.source | escape }}{% endif %}</span>{% endif %}
+      {% if essay.minutes %}<span class="read">{{ essay.minutes }} MIN</span>{% endif %}
+    </div>
+    <h3 class="writing-card-title">{{ essay.title | escape }}</h3>
+    {% if essay.summary %}<p class="writing-card-excerpt">{{ essay.summary | escape }}</p>{% endif %}
+    <span class="writing-card-link">
+      {% if essay.source %}<span>Read on {{ essay.source | escape }}</span><span class="arrow">↗</span>
+      {% else %}<span>Read essay</span><span class="arrow">→</span>{% endif %}
+    </span>
+  </div>
+</a>

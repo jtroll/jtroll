@@ -1,0 +1,14 @@
+title: J.T. Trollman
+url: https://www.jtroll.com
+
+defaults:
+  - scope:
+      path: writing
+      type: pages
+    values:
+      layout: article
+  - scope:
+      path: projects
+      type: pages
+    values:
+      layout: content-page

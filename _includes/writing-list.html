@@ -1,0 +1,14 @@
+{% assign essays = site.pages | where: 'layout', 'article' | sort: 'published_on' | reverse %}
+<div class="writing-featured">
+  {% for essay in essays limit:2 %}
+    {% include writing-card.html essay=essay latest=forloop.first %}
+  {% endfor %}
+</div>
+<div class="writing-list">
+  {% for essay in essays offset:2 %}
+    {% include writing-row.html essay=essay %}
+  {% endfor %}
+  {% for essay in site.data.external_writing %}
+    {% include writing-row.html essay=essay %}
+  {% endfor %}
+</div>

@@ -1,0 +1,97 @@
+:root {
+  --sans: 'Archivo', system-ui, sans-serif;
+  --serif: 'Source Serif 4', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+ul { margin: 0; padding: 0; }
+p { margin: 0; }
+h1, h2, h3, h4 { margin: 0; font-weight: 700; }
+
+/* ===== Layout ===== */
+.wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 56px; }
+@media (max-width: 720px) { .wrap { padding: 0 24px; } }
+
+/* ===== Text selection — a very light wash of brand red ===== */
+::selection { background: rgba(209, 41, 61, 0.22); color: var(--ink); }
+::-moz-selection { background: rgba(209, 41, 61, 0.22); color: var(--ink); }
+
+/* ===== Refined scrollbar (paper-toned, thin) ===== */
+html { scrollbar-width: thin; scrollbar-color: rgba(0, 28, 47, 0.22) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 28, 47, 0.18);
+  border: 2px solid var(--paper);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 28, 47, 0.34); }
+
+/* ===== Footer (matches home page) ===== */
+.footer {
+  border-top: 1px solid var(--rule); padding: 40px 0;
+  font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.06em;
+}
+.footer .wrap {
+  display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+}
+@media (max-width: 720px) {
+  .footer .wrap { flex-direction: column; gap: 16px; text-align: center; }
+}
+
+/* "Other credits": a quiet footer link that opens a small card with the
+   attributions third-party assets ask for (hover, keyboard focus, or tap). */
+.credits { position: relative; display: inline-block; }
+.credits-toggle {
+  display: inline-block; list-style: none;
+  background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; letter-spacing: inherit; color: inherit; text-transform: inherit;
+  cursor: pointer; border-bottom: 1px dotted currentColor;
+}
+.credits-toggle::-webkit-details-marker { display: none; }
+.credits-toggle:hover, .credits[open] .credits-toggle { color: var(--ink); }
+.credits-toggle:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 2px; }
+.credits-pop {
+  position: absolute; right: 0; bottom: calc(100% + 12px); z-index: 20;
+  width: min(320px, calc(100vw - 32px));
+  padding: 14px 16px;
+  background: var(--paper); color: var(--ink-2);
+  border: 1px solid var(--rule-strong); border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 28, 47, 0.12);
+  font-family: var(--sans); font-size: 12px; line-height: 1.5; letter-spacing: 0; text-align: left; text-transform: none;
+  opacity: 0; visibility: hidden; transform: translateY(4px);
+  transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms;
+}
+/* invisible bridge so the pointer can travel from the link into the card */
+.credits-pop::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; }
+.credits[open] .credits-pop {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity 160ms ease, transform 160ms ease, visibility 0s;
+}
+.credits-pop .credits-line { display: block; }
+.credits-pop .credits-line + .credits-line { margin-top: 6px; }
+.credits-pop .credits-line + .credits-label { margin-top: 12px; }
+.credits-pop .credits-label {
+  display: block;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3);
+  margin-bottom: 6px;
+}
+.credits-pop a { color: var(--ink); border-bottom: 1px solid var(--rule-strong); }
+.credits-pop a:hover { color: var(--red); border-color: currentColor; }
+@media (max-width: 720px) {
+  .footer-attribution { position: relative; }
+  .credits { position: static; }
+  .credits-pop { right: auto; left: 50%; transform: translate(-50%, 4px); }
+  .credits[open] .credits-pop { transform: translate(-50%, 0); }
+}

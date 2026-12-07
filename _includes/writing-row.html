@@ -1,0 +1,7 @@
+{% assign essay = include.essay %}
+<a class="writing-row {% if essay.source %}is-external{% else %}is-local{% endif %}" href="{{ essay.url | escape }}"{% if essay.source %} target="_blank" rel="noopener"{% endif %}>
+  <div class="writing-row-thumb">{% if essay.image %}<img src="{{ essay.image | relative_url }}" alt=""{% if essay.image_width %} width="{{ essay.image_width }}"{% endif %}{% if essay.image_height %} height="{{ essay.image_height }}"{% endif %} loading="lazy"/>{% endif %}</div>
+  <h4 class="writing-row-title">{{ essay.title | escape }}</h4>
+  <span class="writing-row-tag">{{ essay.source | default: 'Essay' | escape }}{% if essay.minutes %} · {{ essay.minutes }} MIN{% endif %}</span>
+  <span class="writing-row-arrow">{% if essay.source %}↗{% else %}→{% endif %}</span>
+</a>

@@ -1,0 +1,53 @@
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{{ page.title | default: site.title | escape }}{% if page.title and page.title != site.title %} — {{ site.title | escape }}{% endif %}</title>
+{% assign description = page.description | default: page.summary %}
+{% if description %}<meta name="description" content="{{ description | escape }}"/>{% endif %}
+{% if page.robots %}<meta name="robots" content="{{ page.robots | escape }}"/>{% endif %}
+{% unless page.robots == 'noindex' %}
+  {% assign social_description = page.social_description | default: description %}
+  <meta property="og:title" content="{{ page.title | default: site.title | escape }}"/>
+  <meta property="og:type" content="{% if page.layout == 'article' %}article{% else %}website{% endif %}"/>
+  <meta property="og:url" content="{{ page.url | absolute_url | escape }}"/>
+  {% if social_description %}<meta property="og:description" content="{{ social_description | escape }}"/>{% endif %}
+  {% if page.layout == 'article' %}
+    <meta property="article:author" content="{{ site.title | escape }}"/>
+    {% if page.published_on %}<meta property="article:published_time" content="{{ page.published_on | date: '%Y-%m-%d' }}"/>{% endif %}
+  {% endif %}
+  <meta name="twitter:card" content="{% if page.image %}summary_large_image{% else %}summary{% endif %}"/>
+  <meta name="twitter:title" content="{{ page.title | default: site.title | escape }}"/>
+  {% assign twitter_description = page.twitter_description | default: page.summary | default: social_description %}
+  {% if twitter_description %}<meta name="twitter:description" content="{{ twitter_description | escape }}"/>{% endif %}
+  {% if page.image %}
+    {% assign image_url = page.image | absolute_url | escape %}
+    {% assign image_alt = page.social_image_alt | default: page.image_alt %}
+    <meta property="og:image" content="{{ image_url }}"/>
+    {% if page.image_width %}<meta property="og:image:width" content="{{ page.image_width }}"/>{% endif %}
+    {% if page.image_height %}<meta property="og:image:height" content="{{ page.image_height }}"/>{% endif %}
+    {% if image_alt %}<meta property="og:image:alt" content="{{ image_alt | escape }}"/>{% endif %}
+    <meta name="twitter:image" content="{{ image_url }}"/>
+    {% if image_alt %}<meta name="twitter:image:alt" content="{{ page.twitter_image_alt | default: image_alt | escape }}"/>{% endif %}
+  {% endif %}
+{% endunless %}
+
+<link rel="icon" id="site-favicon" href="/favicon.svg?v=4" type="image/svg+xml" sizes="any"/>
+<meta name="theme-color" content="#F8F9FA"/>
+<script src="/assets/theme.js?v=cycle"></script>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" sizes="180x180"/>
+<link rel="manifest" href="/site.webmanifest?v=2"/>
+{% for image in page.preload_images %}<link rel="preload" as="image" href="{{ image | relative_url }}"/>{% endfor %}
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+{% assign fonts_url = 'https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap' %}
+<link rel="stylesheet" href="{{ fonts_url | escape }}" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="{{ fonts_url | escape }}"/></noscript>
+
+<link rel="stylesheet" href="/assets/light-palette.css"/>
+<link rel="stylesheet" href="/assets/site.css"/>
+<link rel="stylesheet" href="/assets/site-header.css"/>
+{% if page.url == '/' or page.layout == 'article' %}<link rel="stylesheet" href="/assets/writing-card.css"/>{% endif %}
+{% assign stylesheet = page.stylesheet | default: layout.stylesheet %}
+{% if stylesheet %}<link rel="stylesheet" href="{{ stylesheet | relative_url }}"/>{% endif %}
+<link rel="stylesheet" href="/assets/theme.css?v=cycle"/>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="f95f1251-9ac4-44df-8e37-a22d5716d189"></script>
