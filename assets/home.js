@@ -244,7 +244,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
     var io = new IntersectionObserver(function(list) {
       if (!list.some(function(r) { return r.isIntersecting; })) return;
       io.disconnect();
-      import('./assets/work-phones-3d.js').then(function(mod) {
+      import('./work-phones-3d.js').then(function(mod) {
         phones3d = mod.init(entries, poseAt);
       }).catch(function(err) {
         // Keep the cut-outs; say why for anyone listening (e.g. a preview).
