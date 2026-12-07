@@ -17,7 +17,6 @@
   background: var(--paper);
   scrollbar-color: var(--rule-strong) var(--paper);
 }
-[data-theme="dark"] .logo-mark img {content:url("../favicon-dark.svg");}
 [data-theme="dark"] .card-media {outline:1px solid var(--rule);color-scheme:light;}
 [data-theme="dark"] :is(.lightbox-btn,.lightbox-close,.photo-cap) {color:var(--overlay-text);}
 [data-theme="dark"] .lightbox {background:rgb(5 8 10 / 90%);}

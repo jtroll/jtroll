@@ -1,0 +1,21 @@
+{%- if page.url == '/' -%}
+  {%- assign section_prefix = '' -%}
+{%- else -%}
+  {%- assign section_prefix = '/' -%}
+{%- endif -%}
+<header class="site-header">
+  <a class="site-brand" href="{{ section_prefix | default: '#top' }}" aria-label="Home">
+    <img src="/assets/logo_jtroll.png" alt="" width="28" height="28"/>
+    <span>J.T. Trollman</span>
+  </a>
+  <nav aria-label="Primary">
+    <ul>
+      <li><a href="{{ section_prefix }}#work">Work</a></li>
+      <li><a href="{{ section_prefix }}#writing">Writing</a></li>
+      <li><a href="{{ section_prefix }}#about">About</a></li>
+      <li><a href="{{ section_prefix }}#speaking">Speaking</a></li>
+      <li><a href="{{ section_prefix }}#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <span class="site-location">SF BAY AREA</span>
+</header>
