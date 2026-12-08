@@ -47,11 +47,13 @@ content:
       - name: minutes
         label: Reading time in minutes
         type: number
+        required: true
         options:
           min: 1
       - name: image
         label: Cover image
         type: image
+        required: true
       - name: image_alt
         label: Cover image description
         type: text
