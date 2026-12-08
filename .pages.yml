@@ -1,0 +1,71 @@
+media:
+  input: assets
+  output: /assets
+  categories: [image]
+
+settings:
+  content:
+    merge: true
+
+content:
+  - name: writing
+    label: Writing
+    type: collection
+    path: writing
+    filename: '{primary}.html'
+    format: yaml-frontmatter
+    subfolders: false
+    view:
+      fields: [title, published_on]
+      primary: title
+      sort: [published_on, title]
+      default:
+        sort: published_on
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: published_on
+        label: Publication date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: summary
+        label: Summary
+        description: Shown in Writing and used as the default link description.
+        type: text
+        required: true
+      - name: body
+        label: Essay
+        type: rich-text
+        required: true
+        options:
+          format: html
+      - name: minutes
+        label: Reading time in minutes
+        type: number
+        options:
+          min: 1
+      - name: image
+        label: Cover image
+        type: image
+      - name: image_alt
+        label: Cover image description
+        type: text
+      - name: image_width
+        label: Cover width in pixels
+        type: number
+        options:
+          min: 1
+      - name: image_height
+        label: Cover height in pixels
+        type: number
+        options:
+          min: 1
+      - name: description
+        label: Search description
+        description: Optional. The summary is used when this is empty.
+        type: text
