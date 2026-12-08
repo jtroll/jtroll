@@ -214,7 +214,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
     var io = new IntersectionObserver(function(list) {
       if (!list.some(function(r) { return r.isIntersecting; })) return;
       io.disconnect();
-      import('./assets/work-scenes.js?v=cruise-peek').then(function(mod) {
+      import('./work-scenes.js?v=cruise-peek').then(function(mod) {
         scenes = mod.init(entries, { at: poseAt, open: index });
         scenes.setVisible(onScreen);
       }).catch(function() { /* keep the flat images */ });
