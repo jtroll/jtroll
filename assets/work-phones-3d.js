@@ -167,7 +167,7 @@ function Phone(cfg, template) {
   this.cfg = cfg;
   this.dims = template.userData.dims;
   this.pose = cfg.pose; this.vel = 0; this.target = cfg.pose;
-  this.dirty = true; this.ready = false; this.visible = true;
+  this.dirty = true; this.ready = false; this.visible = false;
   // Zero-copy path if the renderer is offscreen and the browser supports it;
   // otherwise a plain 2D copy.
   this.bitmap = transfer ? cfg.canvas.getContext('bitmaprenderer') : null;
@@ -200,10 +200,6 @@ function Phone(cfg, template) {
 
   var self = this;
   var tex = new THREE.TextureLoader().load(cfg.screen, function() {
-    // Upload the screenshot and build this scene's shaders now, not on the
-    // first frame the phone swings into view (that stalled mid-swing).
-    gl.initTexture(tex);
-    gl.compile(self.scene, self.camera);
     self.ready = true; self.dirty = true; kick();
   });
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -314,14 +310,11 @@ function frame(t) {
   for (i = 0; i < phones.length; i++) {
     ph = phones[i];
     ph.step(dt);
-    // Each phone also draws once as soon as it's ready, even off screen, so
-    // its first-draw GPU costs land while the section loads, not the first
-    // time it swings into view.
-    if (ph.visible || (ph.ready && !ph.shown)) ph.render();
+    if (ph.visible) ph.render();
     // Keep going while anything is still moving, or a visible phone still
     // owes a draw. (Off-screen phones stay dirty until they come back into
     // view; the IntersectionObserver kicks the loop then.)
-    if (ph.pose !== ph.target || (ph.visible && ph.dirty) || (ph.ready && !ph.shown)) busy = true;
+    if (ph.pose !== ph.target || (ph.visible && ph.ready && ph.pw && ph.dirty)) busy = true;
   }
   if (busy) raf = requestAnimationFrame(frame); else last = 0;
 }
@@ -339,34 +332,51 @@ function status(state, error) {
 export function init(entries, at) {
   target = at;
   status('loading');
-  var ids = [];
-  entries.forEach(function(e) { e.model = e.model || 'iphone'; if (ids.indexOf(e.model) < 0) ids.push(e.model); });
-  Promise.all(ids.map(loadModel)).then(function(templates) {
-    sharedRenderer();
-    entries.forEach(function(e) {
-      e.pose = poseFor(e.index, target);
-      phones.push(new Phone(e, templates[ids.indexOf(e.model)]));
+  var pending = entries.slice();
+  var failed = false;
+  var ro = new ResizeObserver(function(list) {
+    list.forEach(function(r) {
+      phones.forEach(function(p) { if (p.cfg.canvas === r.target) p.resize(); });
     });
-    status('ready');
-    var ro = new ResizeObserver(function(list) {
-      list.forEach(function(r) {
-        phones.forEach(function(p) { if (p.cfg.canvas === r.target) p.resize(); });
-      });
-      kick();
-    });
-    var io = new IntersectionObserver(function(list) {
-      list.forEach(function(r) {
-        phones.forEach(function(p) { if (p.cfg.canvas === r.target) { p.visible = r.isIntersecting; p.dirty = true; } });
-      });
-      kick();
-    });
-    phones.forEach(function(p) { ro.observe(p.cfg.canvas); io.observe(p.cfg.canvas); });
     kick();
-  }).catch(function(err) { status('error', err); /* keep the cut-outs */ });
+  });
+  var io = new IntersectionObserver(function(list) {
+    list.forEach(function(r) {
+      phones.forEach(function(p) {
+        if (p.cfg.canvas === r.target) { p.visible = r.isIntersecting; p.dirty = true; }
+      });
+    });
+    kick();
+  });
+
+  function loadNearby() {
+    if (failed) return;
+    pending = pending.filter(function(e) {
+      if (Math.abs(e.index - target) > 1) return true;
+      loadModel(e.model || 'iphone').then(function(template) {
+        if (failed) return;
+        // A quick jump can make this phone irrelevant before its model loads.
+        if (Math.abs(e.index - target) > 1) { pending.push(e); return; }
+        if (!gl) sharedRenderer();
+        e.pose = poseFor(e.index, target);
+        var phone = new Phone(e, template);
+        phones.push(phone);
+        ro.observe(e.canvas);
+        io.observe(e.canvas);
+        if (phones.length === 1) status('ready');
+      }).catch(function(err) {
+        if (!gl) failed = true;
+        status('error', err);
+      });
+      return false;
+    });
+  }
+  loadNearby();
 
   return {
     setAt: function(at) {
       target = at;
+      loadNearby();
       phones.forEach(function(p) { p.target = poseFor(p.cfg.index, at); });
       kick();
     }

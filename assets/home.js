@@ -176,21 +176,22 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
 
   function offsetFor(i) { return m.pad - i * m.step; }
 
-  /* 3D phones: the module (and three.js) loads once the section nears the
-     viewport. It follows `at`, the open card's position, fractional while
-     dragging, and springs toward it; until it's up, the cut-outs show. */
-  var phones3d = null, poseAt = 0;
+  /* Load three.js when the carousel reaches a phone card near the viewport.
+     The 3D phones spring toward `at`, which is fractional during a drag.
+     The cut-outs show until each phone renders. */
+  var phones3d = null, loadNearbyPhones, poseAt = 0;
   function setPoses(at) {
     poseAt = at;
     if (phones3d) phones3d.setAt(at);
+    else if (loadNearbyPhones) loadNearbyPhones(at);
     if (scenes) scenes.setAt(at);
     // Both the sparkle and the prompt follow the gesture between settled poses.
     if (gemini) gemini.style.setProperty('--gemini-open', Math.max(0, 1 - Math.abs(at)));
   }
 
-  /* Animated scenes for the other cards: loaded the same way; they play as
-     their card opens (Cruise also follows `at`). Off screen they pause;
-     with reduced motion the flat images stay. */
+  /* Load the scene controller as Work approaches the viewport. It prepares
+     scenes near the active card and pauses playback off screen. With reduced
+     motion the flat images stay. */
   var scenes = null;
   function setOpenScene(i) { if (scenes) scenes.setOpen(i); }
   // The caret only blinks while this card is active and visible.
@@ -214,7 +215,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
     var io = new IntersectionObserver(function(list) {
       if (!list.some(function(r) { return r.isIntersecting; })) return;
       io.disconnect();
-      import('./work-scenes.js?v=cruise-peek').then(function(mod) {
+      import('./work-scenes.js?v=scene-readiness').then(function(mod) {
         scenes = mod.init(entries, { at: poseAt, open: index });
         scenes.setVisible(onScreen);
       }).catch(function() { /* keep the flat images */ });
@@ -241,16 +242,21 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
       });
     });
     if (!entries.length || !('IntersectionObserver' in window)) return;
+    var nearViewport = false;
     var io = new IntersectionObserver(function(list) {
-      if (!list.some(function(r) { return r.isIntersecting; })) return;
+      nearViewport = list[list.length - 1].isIntersecting;
+      loadNearbyPhones(poseAt);
+    }, { rootMargin: '300px 0px' });
+    loadNearbyPhones = function(at) {
+      if (!nearViewport || !entries.some(function(e) { return Math.abs(e.index - at) <= 0.5; })) return;
       io.disconnect();
-      import('./work-phones-3d.js').then(function(mod) {
+      loadNearbyPhones = null;
+      import('./work-phones-3d.js?v=nearby-phones').then(function(mod) {
         phones3d = mod.init(entries, poseAt);
       }).catch(function(err) {
-        // Keep the cut-outs; say why for anyone listening (e.g. a preview).
         document.dispatchEvent(new CustomEvent('work-phones', { detail: { state: 'error', error: String(err && err.message || err) } }));
       });
-    }, { rootMargin: '600px 0px' });
+    };
     io.observe(viewport);
   })();
 

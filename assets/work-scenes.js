@@ -25,8 +25,8 @@ var BASE = new URL('./scenes/', import.meta.url).href;
 var SCENES = {
   rl: {
     size: [1536, 1024],
-    video: 'rl/neural-contact.webm',
-    fallback: 'rl/neural-contact-loop.webp'
+    video: 'rl/neural-contact.webm?v=1152',
+    fallback: 'rl/neural-contact-loop.webp?v=720'
   },
   premeta: {
     size: [1740, 1158],
@@ -242,7 +242,10 @@ function Scene(entry) {
     video.playsInline = true;
     video.setAttribute('playsinline', '');
     video.loop = true;
-    video.preload = 'none';
+    // This scene is built one card before it opens. Let the browser buffer
+    // the first frames while the still artwork is visible.
+    video.preload = 'auto';
+    if (video.canPlayType('video/webm; codecs="vp9"')) video.src = BASE + def.video;
     stage.appendChild(video);
     entry.art.appendChild(root);
     this.video = video;
@@ -366,11 +369,12 @@ Scene.prototype.setOpen = function(open, visible, delay) {
     if (wasOpen && !open && this.video.readyState) this.video.currentTime = 0;
     return;
   }
-  if (open === this.open) return;
+  this.visible = visible;
+  if (!this.decoded || open === this.open) return;
   this.open = open;
   clearTimeout(this.timer);
   var self = this;
-  if (open) this.timer = setTimeout(function() { self.start(visible); }, delay || 0);
+  if (open) this.timer = setTimeout(function() { self.start(self.visible); }, delay || 0);
   else this.stop();
 };
 
@@ -415,6 +419,7 @@ Scene.prototype.setVisible = function(visible) {
     }
     return;
   }
+  this.visible = visible;
   if (!this.running) return;
   this.anims.forEach(function(a) {
     if (visible && a.playState === 'paused') a.play();
@@ -459,15 +464,26 @@ function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 export function init(entries, opts) {
   at = opts.at || 0;
   openIndex = opts.open || 0;
-  scenes = entries.filter(function(e) { return SCENES[e.name]; }).map(function(e) { return new Scene(e); });
-  scenes.forEach(function(s) {
-    if (s.def.drive) { s.p = s.target = driveTarget(s.index, at); s.v = 0; s.ax = 0; }
-    s.ready.then(function() { s.setOpen(s.index === openIndex, onScreen, 0); });
-  });
+  var pending = entries.filter(function(e) { return SCENES[e.name]; });
+  function warmNearby(i) {
+    pending = pending.filter(function(e) {
+      if (Math.abs(e.index - i) > 1) return true;
+      var s = new Scene(e);
+      scenes.push(s);
+      if (s.def.drive) { s.p = s.target = driveTarget(s.index, at); s.v = 0; s.ax = 0; }
+      s.ready.then(function() {
+        s.decoded = true;
+        s.setOpen(s.index === openIndex, onScreen, s.def.openDelay != null ? s.def.openDelay : 180);
+      }).catch(function() { /* keep the original artwork if decoding fails */ });
+      return false;
+    });
+  }
+  warmNearby(openIndex);
   return {
     // index of the open card; arrivals start once the card has begun to open
     setOpen: function(i) {
       openIndex = i;
+      warmNearby(i);
       scenes.forEach(function(s) { s.setOpen(s.index === i, onScreen, s.def.openDelay != null ? s.def.openDelay : 180); });
     },
     // the carousel's position, fractional mid-drag
