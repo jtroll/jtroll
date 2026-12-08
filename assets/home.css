@@ -287,7 +287,7 @@ ul { list-style: none; }
 /* Phone projects: the cut-out phone (inset/size inline, percent of frame) is
    the static fallback; once WebGL is up, a 3D handset rendered over the
    phone-free plate replaces it (assets/work-phones-3d.js). */
-.card-art .card-phone { object-fit: fill; }
+.card-art .card-phone { object-fit: fill; transition: opacity 140ms ease; }
 .card-art .card-phone3d {
   /* the middle strip where the phone can be; keep in step with CROP in
      assets/work-phones-3d.js */
@@ -295,10 +295,10 @@ ul { list-style: none; }
   width: 72%; height: 100%;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 240ms ease;
+  transition: opacity 140ms ease;
 }
 .card-art.is-3d .card-phone3d { opacity: 1; }
-.card-art.is-3d .card-phone { visibility: hidden; }
+.card-art.is-3d .card-phone { opacity: 0; }
 /* Animated scenes (assets/work-scenes.js): the picture rebuilt from its
    layers on a stage with the image's aspect ratio, covering the frame the way
    the flat image does. It replaces the flat image once every layer has
@@ -309,10 +309,28 @@ ul { list-style: none; }
   container-type: size;
   isolation: isolate;
   pointer-events: none;
+  opacity: 0;
   visibility: hidden;
+  transition: opacity 140ms ease, visibility 0s 140ms;
 }
-.card-art.has-scene .card-scene { visibility: visible; }
-.card-art.has-scene > img { visibility: hidden; }
+.card-art.has-scene .card-scene {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.card-art.has-scene > img { visibility: hidden; transition: visibility 0s 140ms; }
+/* Meta's layered artwork is transparent, so fade its still out as the
+   animated foreground fades in over the shared backdrop. */
+.card-art.rl-art > img { opacity: 1; transition: opacity 140ms ease; }
+.card-art.rl-art.has-scene > img { opacity: 0; visibility: visible; transition: opacity 140ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .card-art .card-phone,
+  .card-art .card-phone3d,
+  .card-art .card-scene,
+  .card-art.has-scene > img,
+  .card-art.rl-art > img,
+  .card-art.rl-art.has-scene > img { transition: none; }
+}
 .sc-stage {
   position: absolute; left: 50%; top: 50%;
   width: 100%; height: 100%;

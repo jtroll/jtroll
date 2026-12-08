@@ -200,11 +200,45 @@ var PITCH = { per: 0.08, max: 1 }; // degrees per (stage widths / s^2)
 
 /* ---------- plumbing ---------- */
 
+var warmedImages = new Map();
+
+function layerImage(src, priority) {
+  var img = new Image();
+  img.alt = '';
+  img.decoding = 'async';
+  img.draggable = false;
+  img.fetchPriority = priority;
+  img.src = BASE + src;
+  return img;
+}
+
+// Reuse the warmed image elements when building the scene. No layers are
+// mounted or animated by the warmup.
+export function warm(entries) {
+  function warmLayers(layers) {
+    layers.forEach(function(layer) {
+      if (layer.src && !warmedImages.has(layer.src)) {
+        warmedImages.set(layer.src, layerImage(layer.src, 'auto'));
+      }
+      if (layer.children) warmLayers(layer.children);
+    });
+  }
+  entries.forEach(function(entry) {
+    var def = SCENES[entry.name];
+    if (def && def.layers) warmLayers(def.layers);
+  });
+}
+
 function build(parent, defs, L) {
   defs.forEach(function(d) {
-    var el = document.createElement(d.src ? 'img' : 'div');
+    var el;
     if (d.src) {
-      el.src = BASE + d.src; el.alt = ''; el.decoding = 'async'; el.draggable = false;
+      el = warmedImages.get(d.src);
+      warmedImages.delete(d.src);
+      if (!el || (el.complete && !el.naturalWidth)) el = layerImage(d.src, 'high');
+      else el.fetchPriority = 'high';
+    } else {
+      el = document.createElement('div');
     }
     el.className = 'sc-layer' + (d.cls ? ' ' + d.cls : '');
     el.style.left = d.box[0] + '%'; el.style.top = d.box[1] + '%';
@@ -216,11 +250,12 @@ function build(parent, defs, L) {
   });
 }
 
-function Scene(entry) {
+function Scene(entry, reveal) {
   var def = SCENES[entry.name];
   this.index = entry.index;
   this.def = def;
   this.art = entry.art;
+  this.reveal = reveal;
   var root = document.createElement('div');
   root.className = 'card-scene';
   root.setAttribute('aria-hidden', 'true');
@@ -231,8 +266,8 @@ function Scene(entry) {
   if (def.color) stage.style.background = def.color;
   root.appendChild(stage);
   if (def.video) {
-    // Keep the poster visible until a real frame plays. A blocked or failed
-    // autoplay, reduced motion, or a closed card leaves that poster intact.
+    // Prepare the first frame so it can be selected before the card opens.
+    // Playback stays paused while the card is closed.
     var video = document.createElement('video');
     video.className = 'sc-layer';
     video.setAttribute('aria-hidden', 'true');
@@ -242,10 +277,8 @@ function Scene(entry) {
     video.playsInline = true;
     video.setAttribute('playsinline', '');
     video.loop = true;
-    // This scene is built one card before it opens. Let the browser buffer
-    // the first frames while the still artwork is visible.
+    // Let the browser buffer while the still artwork is visible.
     video.preload = 'auto';
-    if (video.canPlayType('video/webm; codecs="vp9"')) video.src = BASE + def.video;
     stage.appendChild(video);
     entry.art.appendChild(root);
     this.video = video;
@@ -254,8 +287,8 @@ function Scene(entry) {
     this.timer = null;
     this.motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     var selfVideo = this;
-    video.addEventListener('playing', function() {
-      if (!selfVideo.canPlayVideo() || selfVideo.imageLoop) return;
+    function firstFrame() {
+      if (selfVideo.videoPrepared || selfVideo.imageLoop || video.readyState < 2) return;
       if (def.fallback && !selfVideo.alphaVerified) {
         // Some decoders play VP9 but discard alpha. Do not show an opaque plate.
         try {
@@ -270,14 +303,19 @@ function Scene(entry) {
           return;
         }
       }
-      entry.art.classList.add('has-scene');
-    });
+      selfVideo.videoPrepared = true;
+      selfVideo.show(function() { return !selfVideo.imageLoop && !video.error; });
+    }
+    video.addEventListener('loadeddata', firstFrame);
+    video.addEventListener('playing', firstFrame);
     video.addEventListener('error', function() {
       if (def.fallback) selfVideo.useImageLoop();
       else entry.art.classList.remove('has-scene');
     });
     document.addEventListener('visibilitychange', function() { selfVideo.syncVideo(); });
     if (this.motion.addEventListener) this.motion.addEventListener('change', function() { selfVideo.syncVideo(); });
+    if (video.canPlayType('video/webm; codecs="vp9"')) video.src = BASE + def.video;
+    else if (def.fallback) this.useImageLoop();
     this.ready = Promise.resolve();
     return;
   }
@@ -306,10 +344,19 @@ function Scene(entry) {
   var imgs = Array.prototype.slice.call(root.querySelectorAll('img'));
   var self = this;
   this.ready = Promise.all(imgs.map(function(i) { return i.decode(); })).then(function() {
-    entry.art.classList.add('has-scene');
     if (def.drive) self.place();
+    return new Promise(function(resolve) { self.show(null, resolve); });
   });
 }
+
+Scene.prototype.show = function(isCurrent, ready) {
+  var art = this.art;
+  this.reveal(art, function() {
+    if (isCurrent && !isCurrent()) return;
+    art.classList.add('has-scene');
+    if (ready) ready();
+  });
+};
 
 Scene.prototype.canPlayVideo = function() {
   return this.open && this.videoVisible && !document.hidden && !this.motion.matches;
@@ -328,45 +375,30 @@ Scene.prototype.useImageLoop = function() {
   this.video.load();
   this.video.replaceWith(img);
   img.addEventListener('load', function() {
-    if (self.canPlayVideo() && img.hasAttribute('src')) self.art.classList.add('has-scene');
+    self.show(function() { return img.naturalWidth > 0; });
   });
-  img.addEventListener('error', function() { self.art.classList.remove('has-scene'); });
-  this.syncVideo();
+  img.src = BASE + this.def.fallback;
 };
 
 Scene.prototype.syncVideo = function() {
+  if (this.imageLoop) return;
   var video = this.video;
-  var canPlay = this.canPlayVideo();
-  if (this.imageLoop) {
-    if (!canPlay) {
-      this.imageLoop.removeAttribute('src');
-      this.art.classList.remove('has-scene');
-    } else if (!this.imageLoop.hasAttribute('src')) {
-      this.imageLoop.src = BASE + this.def.fallback;
-    }
-    return;
-  }
-  if (!canPlay) {
+  if (!this.canPlayVideo()) {
     video.pause();
-    if (!this.open || this.motion.matches) this.art.classList.remove('has-scene');
     return;
   }
-  if (!video.hasAttribute('src')) video.src = BASE + this.def.video;
   var self = this;
   var attempt = video.play();
   if (attempt && attempt.catch) attempt.catch(function(e) {
-    if (video.paused) self.art.classList.remove('has-scene');
     if (e && e.name === 'NotSupportedError' && self.def.fallback) self.useImageLoop();
   });
 };
 
 Scene.prototype.setOpen = function(open, visible, delay) {
   if (this.video) {
-    var wasOpen = this.open;
     this.open = open;
     this.videoVisible = visible;
     this.syncVideo();
-    if (wasOpen && !open && this.video.readyState) this.video.currentTime = 0;
     return;
   }
   this.visible = visible;
@@ -464,26 +496,21 @@ function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 export function init(entries, opts) {
   at = opts.at || 0;
   openIndex = opts.open || 0;
-  var pending = entries.filter(function(e) { return SCENES[e.name]; });
-  function warmNearby(i) {
-    pending = pending.filter(function(e) {
-      if (Math.abs(e.index - i) > 1) return true;
-      var s = new Scene(e);
-      scenes.push(s);
-      if (s.def.drive) { s.p = s.target = driveTarget(s.index, at); s.v = 0; s.ax = 0; }
-      s.ready.then(function() {
-        s.decoded = true;
-        s.setOpen(s.index === openIndex, onScreen, s.def.openDelay != null ? s.def.openDelay : 180);
-      }).catch(function() { /* keep the original artwork if decoding fails */ });
-      return false;
-    });
-  }
-  warmNearby(openIndex);
+  // All layered scenes are small. Decode them as Work approaches so even a
+  // direct jump to the final card can use artwork prepared ahead of time.
+  scenes = entries.filter(function(e) { return SCENES[e.name]; }).map(function(e) {
+    var s = new Scene(e, opts.reveal);
+    if (s.def.drive) { s.p = s.target = driveTarget(s.index, at); s.v = 0; s.ax = 0; }
+    s.ready.then(function() {
+      s.decoded = true;
+      s.setOpen(s.index === openIndex, onScreen, 180);
+    }).catch(function() { /* keep the original artwork if decoding fails */ });
+    return s;
+  });
   return {
     // index of the open card; arrivals start once the card has begun to open
     setOpen: function(i) {
       openIndex = i;
-      warmNearby(i);
       scenes.forEach(function(s) { s.setOpen(s.index === i, onScreen, s.def.openDelay != null ? s.def.openDelay : 180); });
     },
     // the carousel's position, fractional mid-drag

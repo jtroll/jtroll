@@ -69,13 +69,13 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
 (function() {
   var projects = [
     { img: 'assets/gemini-sparkle.png', gemini: true, w: 512, h: 512, year: 'NOV 2026 – NOW', role: 'Design Director', title: 'Google Gemini', body: "Working on Gemini, supporting Google’s agents platform." },
-    { img: 'assets/work_sofi.webp', scene: 'sofi', w: 1162, h: 776, year: '2024 – OCT 2026', role: 'Sr. Director of Design', title: 'SoFi', body: "Led product & content design across SoFi's horizontal group business unit spanning AI-in-product, navigation, premium features, growth and personal finance management." },
-    { img: 'assets/work_cruise.webp', scene: 'cruise', w: 1160, h: 772, year: '2023', role: 'Head of Ridehail Design', title: 'Cruise', body: "Head of product design for the ridehail consumer experience of Cruise, one of the foremost autonomous vehicle companies at the time. Responsible for 80% of the company's business, from in-car to app experiences. Spanned three vehicle platforms, a 13-city scaling plan, our apps and IVI." },
-    { img: 'assets/scenes/rl/neural-contact-still.webp', scene: 'rl', w: 1536, h: 1024, year: '2021–23', role: 'Head of XD', title: 'Meta Neural Interfaces (AR)', body: "Head of Experiences Design for new neural interfaces product lines — and 5 new teams around them — within Meta's Augmented Reality division, creating the next great input mechanic and consumer devices. 12+ patents in novel inputs." },
-    { img: 'assets/work_campus_bg.webp', phone: { src: 'assets/work_campus_phone.webp', box: [29.54, 0.345, 39.31, 99.655], screen: 'assets/work_campus_screen.webp', place: [51.15, 5.02, 29.42, 8.84] }, w: 1740, h: 1158, year: '2020–21', role: 'Founding Design Manager', title: 'Facebook Campus', body: "Supported a comprehensive new community product for college students within Facebook's Community Incubator. Launched its North American beta summer 2020 with 30 US universities, ramping to many more and exceeding our launch metric goals." },
-    { img: 'assets/work_neighborhoods_bg.webp', phone: { src: 'assets/work_neighborhoods_phone.webp', box: [29.828, 0.777, 38.563, 99.223], screen: 'assets/work_neighborhoods_screen.webp', place: [49.19, 4.83, 32.71, 5.54] }, w: 1740, h: 1158, year: '2020', role: 'Founding Design Manager', title: 'Facebook Neighborhoods', body: "Founding design manager for another new community product, for local neighborhoods. Launched its North American beta fall 2020, and in the process build several novel features comprising a more comprehensive tool set for all Facebook group admins." },
-    { img: 'assets/work_events_bg.webp', phone: { src: 'assets/work_events_phone.webp', box: [29.655, 4.059, 40.632, 95.941], screen: 'assets/work_events_screen.webp', place: [49.91, 6.82, 36.33, -0.06] }, w: 1740, h: 1158, year: '2017–19', role: 'Design Manager', title: 'Facebook Local', body: "For 3 years I supported the Facebook Local product ecosystem and the Facebook Local app. Oversaw an increase to 700M consumers & 120K creators per month as the world's largest events and \"things to do\" platform. I oversaw 12+ major new feature & service launches, including an all-new social map & data later still used company-wide. Before the pandemic Facebook Local eclipsed Yelp in the US for stickiness and MAU." },
-    { img: 'assets/work_communityintegrity_bg.webp', phone: { src: 'assets/work_communityintegrity_phone.webp', box: [29.195, 1.641, 39.828, 98.359], screen: 'assets/work_communityintegrity_screen.webp', place: [48.68, 4.51, 33.99, -0.76] }, w: 1740, h: 1158, year: '2014–17', role: 'Design Lead', title: 'Facebook Community Integrity', body: "Design lead across all Facebook Consumer Support tools, including reporting and the global Help Center. Established industry-leading best practices for the time that scaled across 120 languages and created all-new ML-powered content recognition, response, and chatbot help products." },
+    { img: 'assets/work_sofi.webp?v=compact-still', scene: 'sofi', w: 1162, h: 776, year: '2024 – OCT 2026', role: 'Sr. Director of Design', title: 'SoFi', body: "Led product & content design across SoFi's horizontal group business unit spanning AI-in-product, navigation, premium features, growth and personal finance management." },
+    { img: 'assets/work_cruise.webp?v=compact-still', scene: 'cruise', w: 1160, h: 772, year: '2023', role: 'Head of Ridehail Design', title: 'Cruise', body: "Head of product design for the ridehail consumer experience of Cruise, one of the foremost autonomous vehicle companies at the time. Responsible for 80% of the company's business, from in-car to app experiences. Spanned three vehicle platforms, a 13-city scaling plan, our apps and IVI." },
+    { img: 'assets/scenes/rl/neural-contact-still.webp?v=compact-still', scene: 'rl', w: 1536, h: 1024, year: '2021–23', role: 'Head of XD', title: 'Meta Neural Interfaces (AR)', body: "Head of Experiences Design for new neural interfaces product lines — and 5 new teams around them — within Meta's Augmented Reality division, creating the next great input mechanic and consumer devices. 12+ patents in novel inputs." },
+    { img: 'assets/work_campus_bg.webp', phone: { src: 'assets/work_campus_phone.webp?v=compact-still', box: [29.54, 0.345, 39.31, 99.655], screen: 'assets/work_campus_screen.webp', place: [51.15, 5.02, 29.42, 8.84] }, w: 1740, h: 1158, year: '2020–21', role: 'Founding Design Manager', title: 'Facebook Campus', body: "Supported a comprehensive new community product for college students within Facebook's Community Incubator. Launched its North American beta summer 2020 with 30 US universities, ramping to many more and exceeding our launch metric goals." },
+    { img: 'assets/work_neighborhoods_bg.webp', phone: { src: 'assets/work_neighborhoods_phone.webp?v=compact-still', box: [29.828, 0.777, 38.563, 99.223], screen: 'assets/work_neighborhoods_screen.webp', place: [49.19, 4.83, 32.71, 5.54] }, w: 1740, h: 1158, year: '2020', role: 'Founding Design Manager', title: 'Facebook Neighborhoods', body: "Founding design manager for another new community product, for local neighborhoods. Launched its North American beta fall 2020, and in the process build several novel features comprising a more comprehensive tool set for all Facebook group admins." },
+    { img: 'assets/work_events_bg.webp', phone: { src: 'assets/work_events_phone.webp?v=compact-still', box: [29.655, 4.059, 40.632, 95.941], screen: 'assets/work_events_screen.webp', place: [49.91, 6.82, 36.33, -0.06] }, w: 1740, h: 1158, year: '2017–19', role: 'Design Manager', title: 'Facebook Local', body: "For 3 years I supported the Facebook Local product ecosystem and the Facebook Local app. Oversaw an increase to 700M consumers & 120K creators per month as the world's largest events and \"things to do\" platform. I oversaw 12+ major new feature & service launches, including an all-new social map & data later still used company-wide. Before the pandemic Facebook Local eclipsed Yelp in the US for stickiness and MAU." },
+    { img: 'assets/work_communityintegrity_bg.webp', phone: { src: 'assets/work_communityintegrity_phone.webp?v=compact-still', box: [29.195, 1.641, 39.828, 98.359], screen: 'assets/work_communityintegrity_screen.webp', place: [48.68, 4.51, 33.99, -0.76] }, w: 1740, h: 1158, year: '2014–17', role: 'Design Lead', title: 'Facebook Community Integrity', body: "Design lead across all Facebook Consumer Support tools, including reporting and the global Help Center. Established industry-leading best practices for the time that scaled across 120 languages and created all-new ML-powered content recognition, response, and chatbot help products." },
     { img: 'assets/work_coreexperiences_bg.webp', phone: { model: 'pixel', src: 'assets/work_coreexperiences_phone.webp', box: [29.943, 0.604, 38.966, 99.396], screen: 'assets/work_coreexperiences_screen.webp', place: [49.58, 11.55, 32.38, -7.16] }, w: 1740, h: 1158, year: '2013–14', role: 'Designer', title: 'Facebook Core Experiences', body: "Designed core systems for Facebook — News Feed, rich engagement features, emerging-market support. Co-designed the first comprehensive component-based design library for the Facebook app on Android, and shipped the first rich comments (stickers)." },
     { img: 'assets/work_mada.webp', scene: 'mada', w: 1160, h: 772, year: '2016–2021', role: 'Founding Designer', title: 'Make America Dinner Again', body: "Founding designer for this national volunteer organization, fostering better communication across the aisle leveraging over 12 national chapters in 20 cities. Coverage in NYT, the BBC, Glenn Beck, Oprah, CNN, NPR, and other national & international media." },
     { img: 'assets/work_08_prefacebook.webp', scene: 'premeta', w: 1740, h: 1158, year: 'Pre-2013', role: 'IDEO + startups', title: 'The before times', body: "Co-founded two start-ups in local discovery and social creation tools, ran a small design consultancy, and had a career in design agency life before that through places like IDEO." }
@@ -117,7 +117,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   }
 
   track.innerHTML = projects.map(function(p, i) {
-    var loadAttrs = i < 3 ? 'loading="eager"' + (i === 0 ? ' fetchpriority="high"' : '') : 'loading="lazy"';
+    var loadAttrs = 'loading="eager" fetchpriority="low"';
     return '<li class="work-slide" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' of ' + projects.length + '">' +
       '<figure class="card">' +
         '<div class="card-media">' +
@@ -212,11 +212,33 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
     });
     if (!entries.length || !('animate' in Element.prototype)) return;
     var onScreen = false;
+    var sceneModule;
+    function loadSceneModule() {
+      if (!sceneModule) sceneModule = import('./work-scenes.js?v=stable-work').catch(function(err) {
+        sceneModule = null;
+        throw err;
+      });
+      return sceneModule;
+    }
+    var artworkWarmup;
+    function warmSceneArtwork() {
+      var connection = navigator.connection;
+      if (artworkWarmup || reduceMotion.matches || (connection &&
+          (connection.saveData || /2g$/.test(connection.effectiveType)))) return;
+      artworkWarmup = loadSceneModule().then(function(mod) {
+        mod.warm(entries);
+      }).catch(function() { artworkWarmup = null; });
+    }
+    // Start after the page has declared its main images. The layers use
+    // priority over the still artwork and are decoded on approach to Work.
+    warmSceneArtwork();
+
     var io = new IntersectionObserver(function(list) {
       if (!list.some(function(r) { return r.isIntersecting; })) return;
       io.disconnect();
-      import('./work-scenes.js?v=scene-readiness').then(function(mod) {
-        scenes = mod.init(entries, { at: poseAt, open: index });
+      warmSceneArtwork();
+      loadSceneModule().then(function(mod) {
+        scenes = mod.init(entries, { at: poseAt, open: index, reveal: revealWorkArtwork });
         scenes.setVisible(onScreen);
       }).catch(function() { /* keep the flat images */ });
     }, { rootMargin: '600px 0px' });
@@ -238,7 +260,9 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
         screen: p.phone.screen,
         place: p.phone.place,
         model: p.phone.model,
-        onReady: function() { art.classList.add('is-3d'); }
+        onReady: function() {
+          revealWorkArtwork(art, function() { art.classList.add('is-3d'); });
+        }
       });
     });
     if (!entries.length || !('IntersectionObserver' in window)) return;
@@ -278,6 +302,27 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   }
 
   var settleTimer = null;
+  var pendingArtwork = new Map();
+  var offscreenArtwork = new WeakSet();
+  var artworkObserver = typeof IntersectionObserver === 'function' && new IntersectionObserver(function(list) {
+    list.forEach(function(entry) {
+      if (entry.isIntersecting) offscreenArtwork.delete(entry.target);
+      else {
+        offscreenArtwork.add(entry.target);
+        if (!slides[index].contains(entry.target)) applyWorkArtwork(entry.target);
+      }
+    });
+  });
+  if (artworkObserver) slides.forEach(function(slide) { artworkObserver.observe(slide.querySelector('.card-art')); });
+  function applyWorkArtwork(art) {
+    var reveal = pendingArtwork.get(art);
+    pendingArtwork.delete(art);
+    if (reveal) reveal();
+  }
+  function revealWorkArtwork(art, reveal) {
+    pendingArtwork.set(art, reveal);
+    if (offscreenArtwork.has(art) && !slides[index].contains(art)) applyWorkArtwork(art);
+  }
   function startMoving() {
     carousel.classList.add('is-moving');
     if (settleTimer) clearTimeout(settleTimer);
@@ -292,7 +337,12 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
     if (e.target === track && e.propertyName === 'transform') settle();
   });
 
+  var renderedIndex;
   function render() {
+    if (index !== renderedIndex) {
+      renderedIndex = index;
+      applyWorkArtwork(slides[index].querySelector('.card-art'));
+    }
     for (var i = 0; i < N; i++) {
       slides[i].style.width = widthFor(i) + 'px';
       // Title/body wrap widths snap straight to the target (no transition),
