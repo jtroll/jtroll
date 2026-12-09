@@ -12,3 +12,23 @@ defaults:
       type: pages
     values:
       layout: content-page
+
+exclude:
+  # Preserve the GitHub Pages and Jekyll default exclusions.
+  - CNAME
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor/bundle/
+  - vendor/cache/
+  - vendor/gems/
+  - vendor/ruby/
+  # Source artwork and retired media kept in Git for future edits.
+  - archive/orphaned-assets
+  - assets/events.mp4
+  - assets/neighborhoods.mp4
+  - assets/scenes/rl/neural-pulse-loop.webp
+  - assets/scenes/rl/neural-pulse-still.webp
+  - assets/scenes/rl/neural-pulse.webm
+  - assets/scenes/rl/pinch-hd.mp4
+  - assets/scenes/rl/pinch-poster.webp
