@@ -1,0 +1,127 @@
+---
+layout: site
+title: About timeline — preview
+permalink: /about-preview/
+robots: noindex
+stylesheet: /assets/home.css?v=about-preview-base
+---
+<style>
+/* ===== About career timeline v1 ===== */
+.about-wrap { max-width: none; }
+.about-wrap > p { max-width: 760px; }
+.career-timeline { list-style: none; margin: 30px 0 0; padding: 0 18px 0 0; --date-width: 112px; --career-gap: 26px; }
+.career-entry, .career-group { display: grid; grid-template-columns: var(--date-width) minmax(0, 1fr) minmax(0, 30%); column-gap: var(--career-gap); position: relative; padding: 8px 0 44px; align-items: start; --career-accent: var(--ink-3); }
+.career-entry--google { --career-accent: #4285f4; }
+.career-entry--sofi { --career-accent: #009bc2; }
+.career-entry--cruise { --career-accent: #e66a40; }
+.career-entry--meta, .career-group { --career-accent: #397ff1; }
+.career-date { color: var(--ink-3); font-family: var(--mono); font-size: 11px; line-height: 1.5; padding-top: 8px; letter-spacing: .03em; white-space: nowrap; }
+.career-entry::before, .career-group::before { content: ""; position: absolute; left: calc(var(--date-width) + 7px); top: 0; bottom: 0; width: 2px; background: var(--career-accent); opacity: .65; }
+.career-entry::after, .career-group::after { content: ""; position: absolute; left: calc(var(--date-width) + 3px); top: 17px; width: 10px; height: 10px; border-radius: 50%; background: var(--career-accent); box-shadow: 0 0 0 4px var(--paper); }
+.career-entry:last-child::before { bottom: 44px; }
+.career-copy { min-width: 0; padding-left: 8px; }
+.career-timeline h4 { font-family: var(--serif); font-size: 29px; font-weight: 400; line-height: 1.15; letter-spacing: -.025em; color: var(--ink); margin: 0 0 6px; }
+.career-role { font-family: var(--mono); font-size: 10px; line-height: 1.6; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); display: block; margin-bottom: 12px; }
+.career-copy p, .career-outside p { font-size: 16px; line-height: 1.65; margin: 0 0 12px; }
+.career-copy p:last-child { margin-bottom: 0; }
+.career-entry--text .career-copy { grid-column: 2 / 4; max-width: 760px; }
+.career-group { padding-bottom: 22px; }
+.career-group > div { grid-column: 2 / 4; padding-left: 8px; }
+.career-group h4 { font-size: 36px; }
+.career-entry--meta .career-copy h4 { font-size: 24px; }
+.career-art { position: relative; display: flex; align-items: center; justify-content: center; align-self: center; min-width: 0; padding: 12px 8px 16px; isolation: isolate; }
+.career-artifact { display: block; width: 88%; height: auto; border-radius: 7px; transform: rotate(-5deg); filter: drop-shadow(0 8px 11px #0002); transition: transform 420ms cubic-bezier(.2,.85,.25,1.3), filter 240ms ease; position: relative; }
+.career-entry--cruise .career-artifact, .career-outside .career-artifact { transform: rotate(5deg); }
+.career-artifact--phone { width: auto; max-width: 82%; max-height: 230px; border-radius: 0; object-fit: contain; }
+.career-art--pair .career-artifact { max-width: 48%; max-height: 210px; }
+.career-art--pair .career-artifact + .career-artifact { margin-left: -12%; transform: translateY(12px) rotate(9deg); }
+@media (hover: hover) and (pointer: fine) {
+  .career-art .career-artifact:hover { transform: translate(4px,-8px) rotate(1deg) scale(1.12); filter: drop-shadow(0 13px 16px #0003); z-index: 2; }
+}
+.career-outside { border-top: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0,1fr) minmax(0,30%); gap: 36px; padding: 0 18px 12px 0; }
+.career-outside > div:first-child { max-width: 760px; }
+@media (max-width: 800px) {
+  .career-timeline { --date-width: 82px; --career-gap: 18px; padding-right: 0; }
+  .career-entry, .career-group { grid-template-columns: var(--date-width) minmax(0,1fr); padding-bottom: 30px; }
+  .career-entry::before, .career-group::before { left: calc(var(--date-width) + 3px); }
+  .career-entry::after, .career-group::after { left: calc(var(--date-width) - 1px); }
+  .career-entry--text .career-copy, .career-group > div { grid-column: 2; }
+  .career-art { grid-column: 2; justify-content: flex-start; max-width: 280px; padding: 18px 14px 10px; }
+  .career-artifact { width: 80%; }
+  .career-artifact--phone { width: auto; max-height: 160px; }
+  .career-art--pair .career-artifact { max-height: 160px; }
+  .career-outside { grid-template-columns: 1fr; gap: 0; padding-right: 0; }
+  .career-outside .career-art { grid-column: 1; }
+}
+@media (max-width: 400px) {
+  .career-timeline { --date-width: 72px; --career-gap: 13px; }
+  .career-date { font-size: 10px; letter-spacing: 0; }
+  .career-timeline h4 { font-size: 25px; }
+  .career-copy p { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .career-artifact, .about__more { transition: none; }
+  .career-art .career-artifact:hover { transform: none; }
+}
+
+</style>
+<div class="wrap" style="padding-top:24px"><p style="font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase">Design preview · Revision 1 · <a href="/">Back to live site</a></p></div>
+<section class="section" id="about">
+  <div class="wrap">
+    <header class="section-head">
+      <h2 class="section-title">About<span class="dot">.</span></h2>
+      <p class="section-lede" hidden></p>
+    </header>
+
+    <div class="about-wrap about" data-expanded="true">
+      <p>I&rsquo;m a design leader focused on 0&ndash;1 product work in both hardware/software and pure software environments &mdash; making hard new things real and useful at scale.</p>
+      <p>Currently I&rsquo;m a design director at <a href="https://www.google.com/" target="_blank" rel="noopener">Google</a>, working on <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a> and supporting its agents platform. Before this I was senior director of design for one of <a href="https://www.sofi.com/" target="_blank" rel="noopener">SoFi</a>&rsquo;s three group business units, led design for Cruise&rsquo;s ridehail consumer experience, and spent 10 years at <a href="https://facebook.design/" target="_blank" rel="noopener">Meta</a> &mdash; most recently building the experience design org for neural interfaces in their AR division.</p>
+      <p>I&rsquo;m invested most in products that do the greatest amount of good I can manage &mdash; human connection, underserved communities, trust &amp; safety, public information, and creating access to the previously inaccessible. I&rsquo;ve also co-founded two startups, advised others, and spent a few years at <a href="https://www.ideo.com/" target="_blank" rel="noopener">IDEO</a>.</p>
+
+      <div id="about-more" class="about__more" aria-hidden="false">
+        <div class="about__more-inner">
+          <h3>Since you're feeling expansive</h3>
+          <ol class="career-timeline" aria-label="Career timeline">
+            <li class="career-entry career-entry--google career-entry--text"><span class="career-date">2026</span><div class="career-copy"><h4>Google</h4><div class="career-role">Design Director · Gemini</div><p>I joined Google to help realize what I’ve long felt is one of the highest-potential parts of frontier AI: long-running agents. Building technology that can act with trustable, auditable autonomy presents an extraordinary opportunity to change how people get work done.</p></div></li>
+            <li class="career-entry career-entry--sofi"><span class="career-date">2024–2026</span><div class="career-copy"><h4>SoFi</h4><div class="career-role">Senior Director of Design · Member Group Business Unit</div><p>Led design across AI-in-product, membership, growth, global navigation, premium features and personal finance. In a world with increasing divides between the haves and have-nots, I found meaning in giving everyday people power at their fingertips previously only available to the wealthy.</p></div><div class="career-art" aria-hidden="true"><img class="career-artifact" src="/assets/work_sofi.webp" alt="" loading="lazy" decoding="async" draggable="false"/></div></li>
+            <li class="career-entry career-entry--cruise"><span class="career-date">2023</span><div class="career-copy"><h4>Cruise</h4><div class="career-role">Head of Product Design · Ridehail Consumer Experiences</div><p>Led design for Cruise’s ridehail consumer experiences, supporting roughly 80% of its business. I joined with the goal of scaling to 13 new cities in one year, supporting three novel vehicle platforms, interior and exterior vehicle experiences and our mobile apps.</p></div><div class="career-art" aria-hidden="true"><img class="career-artifact" src="/assets/work_cruise.webp" alt="" loading="lazy" decoding="async" draggable="false"/></div></li>
+            <li class="career-group"><span class="career-date">2013–2023</span><div><h4>Meta / Facebook</h4><span class="career-role">A decade of building new experiences</span></div></li>
+            <li class="career-entry career-entry--meta"><span class="career-date">2021–2023</span><div class="career-copy"><h4>Neural Interfaces</h4><div class="career-role">Reality Labs · Head of Experience Design</div><p>Built multiple 0–1 hardware/software product lines in the augmented reality and wearables space, culminating in products both launched — like the neural wristbands and Muse Spark — and still in development. Hired and built five design teams pioneering new input technology, with 12+ patents filed in novel user interfaces.</p></div><div class="career-art" aria-hidden="true"><img class="career-artifact" src="/assets/scenes/rl/neural-contact-still.webp" alt="" loading="lazy" decoding="async" draggable="false"/></div></li>
+            <li class="career-entry career-entry--meta"><span class="career-date">2020–2021</span><div class="career-copy"><h4>Community Incubator</h4><div class="career-role">Facebook</div><p>Originated multiple 0–1 products exploring new ways to build meaningful communities, with lasting impact on the ways all Facebook communities interact today.</p></div><div class="career-art career-art--pair" aria-hidden="true"><img class="career-artifact career-artifact--phone" src="/assets/work_campus_phone.webp" alt="" loading="lazy" decoding="async" draggable="false"/><img class="career-artifact career-artifact--phone" src="/assets/work_neighborhoods_phone.webp" alt="" loading="lazy" decoding="async" draggable="false"/></div></li>
+            <li class="career-entry career-entry--meta"><span class="career-date">2017–2020</span><div class="career-copy"><h4>Events &amp; Local</h4><div class="career-role">Facebook</div><p>Supported Facebook’s Events products and Local app, helping people spend more time with close friends and family in the real world. Oversaw 12+ major feature and service launches, including an all-new social map and data that went on to be used company-wide. Our standalone Facebook Local app (and sibling tab within the Facebook app) had greater retention and stickiness than Yelp in the US, just before the pandemic hit… and killed global local discovery intent for the next three years. Those were interesting times.</p></div><div class="career-art" aria-hidden="true"><img class="career-artifact career-artifact--phone" src="/assets/work_events_phone.webp" alt="" loading="lazy" decoding="async" draggable="false"/></div></li>
+            <li class="career-entry career-entry--meta"><span class="career-date">2013–2017</span><div class="career-copy"><h4>Core Experiences</h4><div class="career-role">Facebook · Community Integrity &amp; core products</div><p>Helped pioneer some of the industry’s first mature social content moderation and help products — from AI/ML chatbot technology to reporting and help center tools that scaled across 120 languages.</p><p>Co-created Facebook’s first Android design and navigation system in service of better emerging-market support, and worked across News Feed and expression products. Remember sticker comments? You can blame me for those.</p></div><div class="career-art career-art--pair" aria-hidden="true"><img class="career-artifact career-artifact--phone" src="/assets/work_communityintegrity_phone.webp" alt="" loading="lazy" decoding="async" draggable="false"/><img class="career-artifact career-artifact--phone" src="/assets/work_coreexperiences_phone.webp" alt="" loading="lazy" decoding="async" draggable="false"/></div></li>
+            <li class="career-entry career-entry--before"><span class="career-date">Pre-2013</span><div class="career-copy"><h4>The before times.</h4><div class="career-role">Journalism, entrepreneurship, consulting &amp; IDEO</div><p>I started my career in tech and environmental journalism before transitioning into design, running a small consultancy and working alongside great folks at IDEO.</p><p>I went on to co-found two startups: one built around a patented approach to crowdsourcing wait times at local businesses, and another exploring camera-first social creation (imagine if Draw Something and Instagram had a baby). One reached 100,000 users in three months. Then came Facebook.</p></div><div class="career-art" aria-hidden="true"><img class="career-artifact" src="/assets/work_08_prefacebook.webp" alt="" loading="lazy" decoding="async" draggable="false"/></div></li>
+          </ol>
+          <div class="career-outside">
+            <div><h3>Outside the day job</h3>
+            <p>After the 2016 US election I became the founding designer for <a href="http://www.makeamericadinneragain.com/" target="_blank" rel="noopener">Make America Dinner Again</a>, a passion project facilitating understanding across the political divide. We grew to over 12 chapters nationwide, with coverage everywhere from The New York Times to the BBC to The Blaze. Somehow both Oprah and Glenn Beck love us.</p>
+            <p>I live in the Bay Area with my family. Outside of software tinkering I love woodworking, photography, autocross, backpacking and talking way more than is reasonable about automotive history and cartography.</p></div>
+            <div class="career-art" aria-hidden="true"><img class="career-artifact" src="/assets/work_mada.webp" alt="" loading="lazy" decoding="async"/></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="about__toggle" type="button" aria-expanded="true" aria-controls="about-more" data-about-toggle>
+        <span class="about__toggle-label">
+          <span class="collapsed-label">Continue reading</span>
+          <span class="expanded-label">Back to brevity</span>
+        </span>
+        <span class="about__toggle-arrow" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+var btn=document.querySelector('[data-about-toggle]');
+if(!btn)return;
+btn.addEventListener('click',function(){
+var section=btn.closest('.about'), next=btn.getAttribute('aria-expanded')!=='true', more=section.querySelector('.about__more');
+btn.setAttribute('aria-expanded',String(next));
+section.setAttribute('data-expanded',String(next));
+more.setAttribute('aria-hidden',String(!next));
+more.inert=!next;
+if(!next)document.getElementById('about').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+})();
+</script>
