@@ -58,7 +58,9 @@
   const $ = id => document.getElementById(id);
   const form = $('login'), password = $('password'), button = $('unlock');
   const message = $('message'), progress = $('progress');
-  const base = new URL('.', document.currentScript.src);
+  const script = document.currentScript;
+  const base = new URL('.', script.src);
+  const assetBase = new URL(script.dataset.assetBase || '.', script.src);
   const encoder = new TextEncoder();
   const bytes = str => Uint8Array.from(atob(str), char => char.charCodeAt(0));
   let busy = false;
@@ -78,16 +80,16 @@
     $('show').setAttribute('aria-pressed', String(show));
   });
   const tell = (text, error = false) => { message.textContent = text; message.classList.toggle('error', error); };
-  async function get(path) {
-    const url = new URL(path, base);
-    if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) throw Error('Invalid house file.');
+  async function get(path, root = base) {
+    const url = new URL(path, root);
+    if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) throw Error('Invalid house file.');
     // Only encrypted payloads are cached by the browser. Keys remain in memory.
     const response = await fetch(url, path === 'manifest.json' ? {cache:'no-cache'} : {});
     if (!response.ok) throw Error('A house file could not be downloaded. Please try again.');
     return response;
   }
   async function decrypt(key, item, build) {
-    const payload = await (await get(item.file)).arrayBuffer();
+    const payload = await (await get(item.file, assetBase)).arrayBuffer();
     if (payload.byteLength !== item.bytes) throw Error('The download was interrupted. Please try again.');
     return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(item.iv),additionalData:encoder.encode(`houseconcept:1:${item.aadBuild || build}:${item.id}`)},key,payload);
   }
