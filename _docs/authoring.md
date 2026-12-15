@@ -30,3 +30,15 @@ The homepage features the two newest local essays and lists earlier ones underne
 ## Add a project page
 
 Create a Markdown file under `projects/` with a `title` in its front matter. It automatically uses the `content-page` layout, which supplies a heading and reading column inside the shared site header and footer. Set `layout: site` explicitly for a fully custom body.
+
+## Publish a House Concept update
+
+Start from current `main`. Export the encrypted viewer, full model, mobile model and `manifest.json` into a directory outside the website checkout. Use a fresh build ID for changed files. Skip the model builder’s old Git upload step.
+
+Run `python3 houseconcept/_publish.py /path/to/export` from the repository. It checks the export, uploads missing encrypted files, then compares each public download to its source and checks browser access from jtroll.com. It replaces the local manifest only after the entire build passes. Retry the same command after an interruption.
+
+- For automated uploads, install `vercel-blob==0.6.4` in the build environment and supply the `houseconcept-assets` store’s `BLOB_READ_WRITE_TOKEN` through the environment. Keep credentials out of the repository and chat.
+- For a release from chat with dashboard access, upload just the encrypted `.bin` files to the `houseconcept` folder of `houseconcept-assets` in JT’s projects. Keep the exact filenames. Run the same command with the export to verify the upload and prepare the manifest. This path needs only Python.
+- Use `--check` for a read-only comparison. A different file at an existing URL requires a fresh build ID.
+
+Publish only the verified `houseconcept/manifest.json` to `main` for a model update. Check the build ID at `https://www.jtroll.com/houseconcept/manifest.json` after Pages deploys. Keep the preceding build in Vercel for rollback. To roll back, restore its verified manifest from Git and publish that file.

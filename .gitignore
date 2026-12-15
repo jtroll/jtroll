@@ -1,0 +1,3 @@
+# The viewer reads encrypted exports directly from Vercel Blob.
+/houseconcept/*.bin
+/houseconcept/manifest.json.pending
