@@ -52,7 +52,9 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
     var next = !expanded;
     btn.setAttribute('aria-expanded', String(next));
     section.setAttribute('data-expanded', String(next));
-    section.querySelector('.about__more').setAttribute('aria-hidden', String(!next));
+    var more = section.querySelector('.about__more');
+    more.setAttribute('aria-hidden', String(!next));
+    more.inert = !next;
     if (!next) {
       var about = document.getElementById('about');
       window.scrollTo({ top: about.offsetTop - 24, behavior: 'smooth' });
