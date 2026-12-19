@@ -1,4 +1,4 @@
-<div class="reader-tools" data-path="{{ page.url | escape }}">
+<div class="reader-tools" data-path="{{ page.url | escape }}" data-original-likes="{{ page.original_post_likes | default: 0 | escape }}">
   <button type="button" data-like aria-label="Like this essay" aria-pressed="false" title="Like this essay">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 5.8a5.15 5.15 0 0 0-7.3 0L12 7.15l-1.3-1.36a5.16 5.16 0 0 0-7.3 7.3L12 21.3l8.6-8.2a5.16 5.16 0 0 0 0-7.3Z"/></svg>
     <span data-count>Like</span>

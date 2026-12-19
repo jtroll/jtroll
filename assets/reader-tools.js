@@ -17,7 +17,22 @@
   const lowerShare = pill.querySelector('[data-share]');
   const lowerHighlights = pill.querySelector('[data-show]');
   lowerHighlights.title = 'Highlights';
-  lowerLike.querySelector('[data-count]').textContent = '';
+  // Only new reactions belong to the reader service. Carry over the original
+  // post's aggregate once, without attributing any of those likes to a visitor.
+  const originalLikes = Number(tools.dataset.originalLikes) || 0;
+  function renderLikes(like) {
+    const count = originalLikes + (like?.total || 0);
+    const action = like?.mine ? 'Unlike this essay' : 'Like this essay';
+    const origin = originalLikes ? ', including ' + originalLikes + ' from the original post' : '';
+    const label = action + ', ' + count + (count === 1 ? ' like' : ' likes') + origin;
+    for (const button of [heart, lowerLike]) {
+      button.setAttribute('aria-pressed', String(!!like?.mine));
+      button.setAttribute('aria-label', label);
+      button.title = originalLikes ? label : action;
+      button.querySelector('[data-count]').textContent = count || (button === heart ? 'Like' : '');
+    }
+  }
+  renderLikes();
   anchor.append(pill);
   q('.article-back').append(anchor);
   const shareButton = tools.querySelector('[data-share]');
@@ -232,14 +247,7 @@
     const data=await response.json();
     if (seq!==requestID) return;
     online=true;
-    const like=data.results.find(r=>r.mark==='heart');
-    const liked=!!like?.mine, count=like?.total || 0;
-    for (const button of [heart,lowerLike]) {
-      button.setAttribute('aria-pressed',String(liked));
-      button.setAttribute('aria-label',(liked?'Unlike':'Like')+' this essay, '+count+(count===1?' like':' likes'));
-      button.title=liked?'Unlike this essay':'Like this essay';
-      button.querySelector('[data-count]').textContent=count || (button===heart?'Like':'');
-    }
+    renderLikes(data.results.find(r=>r.mark==='heart'));
     records=data.results.map(r=>{
       const anchor=fromMark(r.mark);
       return anchor && {...anchor,...r};
