@@ -163,7 +163,11 @@
     body.querySelectorAll('mark[data-marked]').forEach(m => m.replaceWith(m.firstChild));
     body.normalize();
     const active = activePassages();
-    if (draft) active.unshift(draft);
+    if (draft) {
+      const same=active.findIndex(r=>r.at===draft.at && r.end===draft.end);
+      if (same>=0) active.splice(same,1);
+      active.unshift(draft);
+    }
     if (!active.length) return;
     // Split each affected text node only at boundaries. Inline links, italics
     // and overlapping highlights keep their structure.
@@ -186,6 +190,9 @@
         const m=document.createElement('mark');
         m.dataset.marked = hit === draft ? 'draft' : hit.mark === shared ? 'jump' : hit.mine && visibility.mine ? 'me' : 'them';
         m.dataset.id=hit.mark;
+        // Match the ink to distinct visible passages, even on links and while
+        // previewing a selection. Saving the same quote again adds no layer.
+        if (overlap.length>1) m.dataset.layers=String(Math.min(overlap.length,3));
         if (!picking && text.trim()) {
           // Multiple saves of one quote strengthen its underline but still
           // offer just one action. Never add up readers across different quotes.

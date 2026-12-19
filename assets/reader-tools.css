@@ -63,7 +63,7 @@
   box-decoration-break: clone; -webkit-box-decoration-break: clone; border-radius: 3px;
 }
 [data-theme=dark] :is([data-marked="me"],[data-marked="jump"],[data-marked]:hover) {
-  color: var(--ink); background: #775f26a8;
+  color: var(--ink); background: #775f2685;
 }
 .selection-actions, .reader-toast {
   position: fixed; z-index: 251; padding: 3px; border-radius: 32px; background: var(--ink); color: var(--paper);
@@ -190,6 +190,17 @@
 }
 .article-body.is-picking { touch-action: manipulation; }
 [data-marked="draft"] { color: inherit; background: #efbb425e; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* More ink at each intersection. Cap the fill so text stays legible. */
+[data-marked="them"]:not(:hover) { background-color: rgb(255 189 33 / 17%); }
+[data-theme=dark] [data-marked="them"]:not(:hover) { background-color: rgb(255 181 46 / 13%); }
+.article-body mark[data-layers] {
+  color: var(--ink);
+  background: rgb(255 180 25 / 70%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; border-radius: 2px;
+}
+.article-body mark[data-layers="3"] { background: rgb(255 155 16 / 90%); }
+[data-theme=dark] .article-body mark[data-layers] { background: rgb(255 181 46 / 39%); }
+[data-theme=dark] .article-body mark[data-layers="3"] { background: rgb(255 181 46 / 50%); }
 .selection-actions.is-picking {
   inset: auto auto 0 50%; transform: translateX(-50%); width: max-content;
 }
