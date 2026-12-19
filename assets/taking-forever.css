@@ -7,9 +7,14 @@
   margin-inline: auto;
 }
 .article-figure img { height: auto; }
-.article-body .article-figure a { display: block; border: 0; cursor: zoom-in; }
+.article-body .article-figure > a { display: block; border: 0; cursor: zoom-in; }
 .article-figure figcaption { line-height: 1.6; }
 .article-title { text-wrap: balance; }
 @media (min-width: 861px) {
   .article-hero { margin-bottom: 40px; max-width: clamp(640px, 84vh, 840px); }
 }
+
+/* The archive serves a wide copy of the original 640 × 480 DOS screen. */
+.original-warlords { max-width: 640px; margin-inline: auto; }
+.original-warlords img { aspect-ratio: 4 / 3; }
+.original-warlords figcaption { text-wrap: balance; }
