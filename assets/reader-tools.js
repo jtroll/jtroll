@@ -7,20 +7,19 @@
   const panel = q('#passages'), list = q('.passage-list'), menu = q('.selection-actions');
   const heart = q('[data-like]'), toast = q('.reader-toast');
   const content = body.textContent;
-  // One pair moves between the viewport and its reserved place in the footer.
-  const lower = tools.cloneNode(true);
-  lower.querySelector('[data-news]').remove();
-  const pair = document.createElement('div');
-  pair.className = 'reader-pair';
+  // Keep the same three actions, in header order, as the pill docks.
+  const pill = tools.cloneNode(true);
+  pill.classList.add('reader-pill');
+  pill.querySelector('[data-news]').remove();
   const anchor = document.createElement('div');
   anchor.className = 'reader-anchor';
-  const lowerLike = lower.querySelector('[data-like]');
-  const lowerShare = lower.querySelector('[data-share]');
+  const lowerLike = pill.querySelector('[data-like]');
+  const lowerShare = pill.querySelector('[data-share]');
+  const lowerHighlights = pill.querySelector('[data-show]');
+  lowerHighlights.title = 'Highlights';
   lowerLike.querySelector('[data-count]').textContent = '';
-  pair.append(lowerLike, lowerShare);
-  anchor.append(pair);
-  lower.append(anchor);
-  q('.article-back').append(lower);
+  anchor.append(pill);
+  q('.article-back').append(anchor);
   const shareButton = tools.querySelector('[data-share]');
   lowerShare.onclick = () => shareButton.click();
   lowerShare.title = 'Share this essay';
@@ -31,49 +30,49 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const touch = matchMedia('(any-pointer: coarse), (max-width: 760px)');
   let state = 'top', motion, scrollFrame;
-  function placePair() {
+  function placePill() {
     scrollFrame = 0;
     const nearEnd = anchor.getBoundingClientRect().top <= innerHeight - 48;
     const next = nearEnd ? 'footer' : tools.getBoundingClientRect().bottom <= 0 ? 'floating' : 'top';
     if (state === next) return;
-    const before = pair.getBoundingClientRect();
+    const before = pill.getBoundingClientRect();
     const previous = state;
     state = next;
     motion?.cancel();
-    pair.classList.remove('is-leaving');
-    pair.classList.toggle('is-floating', next === 'floating');
-    if (reduced.matches || !pair.animate) return;
+    pill.classList.remove('is-leaving');
+    pill.classList.toggle('is-floating', next === 'floating');
+    if (reduced.matches || !pill.animate) return;
     const easing = 'cubic-bezier(.2,.82,.22,1)';
     const tucked = {opacity:0, transform:'translateY(14px) scale(.92)'};
     const still = {opacity:1, transform:'none'};
     if (previous === 'top' && next === 'floating') {
-      motion = pair.animate([tucked, still], {duration:300,easing});
+      motion = pill.animate([tucked, still], {duration:300,easing});
     } else if (previous === 'floating' && next === 'top') {
       // Keep the exiting pill fixed until it has faded below the text.
-      pair.classList.add('is-floating','is-leaving');
-      motion = pair.animate([still,tucked], {duration:170,easing:'ease-in'});
+      pill.classList.add('is-floating','is-leaving');
+      motion = pill.animate([still,tucked], {duration:170,easing:'ease-in'});
       motion.onfinish = () => {
-        if (state === 'top') pair.classList.remove('is-floating','is-leaving');
+        if (state === 'top') pill.classList.remove('is-floating','is-leaving');
       };
     } else if (next === 'floating' || previous === 'floating') {
-      const after = pair.getBoundingClientRect();
+      const after = pill.getBoundingClientRect();
       const dx = before.left - after.left, dy = before.top - after.top;
       // Avoid flying across the viewport on anchor jumps and fast flings.
       if (Math.abs(dy) < 100) {
-        motion = pair.animate([{transform:'translate('+dx+'px,'+dy+'px)'},still], {duration:340,easing});
+        motion = pill.animate([{transform:'translate('+dx+'px,'+dy+'px)'},still], {duration:340,easing});
       } else {
-        motion = pair.animate([{opacity:0},still], {duration:160});
+        motion = pill.animate([{opacity:0},still], {duration:160});
       }
     }
   }
-  function schedulePair() {
-    if (!scrollFrame) scrollFrame = requestAnimationFrame(placePair);
+  function schedulePill() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(placePill);
   }
-  window.addEventListener('scroll',schedulePair,{passive:true});
-  window.addEventListener('resize',schedulePair);
-  window.addEventListener('pageshow',schedulePair);
-  if (window.ResizeObserver) new ResizeObserver(schedulePair).observe(body);
-  placePair();
+  window.addEventListener('scroll',schedulePill,{passive:true});
+  window.addEventListener('resize',schedulePill);
+  window.addEventListener('pageshow',schedulePill);
+  if (window.ResizeObserver) new ResizeObserver(schedulePill).observe(body);
+  placePill();
   const storageKey = 'jt.reader.' + path;
   const visibility = { mine: true, others: false };
   let key, timer, busy = false, selected = '', shared = '', records = [], online = false, requestID = 0;
@@ -272,7 +271,7 @@
     if (!busy && document.visibilityState==='visible') request().catch(()=>{ online=false; if (panel.open) renderList(); });
   }
   lowerLike.onclick=heart.onclick=()=>change('heart',heart.getAttribute('aria-pressed')!=='true');
-  lower.querySelector('[data-show]').onclick=q('[data-show]').onclick=()=>{ hide(); renderList(); panel.showModal(); if (!online) refresh(); };
+  lowerHighlights.onclick=q('[data-show]').onclick=()=>{ hide(); renderList(); panel.showModal(); if (!online) refresh(); };
   q('[data-close]').onclick=()=>panel.close();
   panel.onclick=e=>{
     if (e.target===panel) {
@@ -290,7 +289,7 @@
     clearTimeout(collapseTimer);
     menu.hidden=true;
     selected='';
-    pair.classList.remove('is-selecting');
+    pill.classList.remove('is-selecting');
   }
   function position(mark,rect) {
     const viewport=window.visualViewport;
@@ -300,7 +299,7 @@
     selected=mark;
     markButton.textContent=records.some(r=>r.mark===mark&&r.mine)?'Remove':'Highlight publicly';
     menu.hidden=false;
-    pair.classList.add('is-selecting');
+    pill.classList.add('is-selecting');
     if (touch.matches) {
       // Keep the native selection handles and the OS copy menu usable.
       const inset = parseFloat(getComputedStyle(menu).marginBottom) || 0;
