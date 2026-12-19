@@ -26,13 +26,14 @@ script: /assets/article.js
         {{ content }}
       </div>
       {% include reader-panel.html %}
-      {% include essay-signup.html %}
       <div class="article-back">
         <a class="back-home" href="/" aria-label="Back to homepage">
           <span class="back-arrow" aria-hidden="true">←</span>
           <span>Back home</span>
         </a>
       </div>
+
+      {% include essay-signup.html %}
 
       {% if page.next_external %}
         {% assign next_essay = site.data.external_writing | where: 'id', page.next_external | first %}

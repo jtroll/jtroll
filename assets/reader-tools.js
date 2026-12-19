@@ -7,22 +7,73 @@
   const panel = q('#passages'), list = q('.passage-list'), menu = q('.selection-actions');
   const heart = q('[data-like]'), toast = q('.reader-toast');
   const content = body.textContent;
-  // A second chance to react after finishing, without a toolbar floating over the prose.
-  const lower=tools.cloneNode(true);
+  // One pair moves between the viewport and its reserved place in the footer.
+  const lower = tools.cloneNode(true);
   lower.querySelector('[data-news]').remove();
-  document.querySelector('.article-back').append(lower);
-  for (const name of ['like','show','share']) {
-    const original=tools.querySelector('[data-'+name+']');
-    const copy=lower.querySelector('[data-'+name+']');
-    copy.onclick=()=>original.click();
-    const mirror=()=>{
-      copy.innerHTML=original.innerHTML;
-      for (const attr of ['title','aria-label','aria-pressed','class']) {
-        if (original.hasAttribute(attr)) copy.setAttribute(attr, original.getAttribute(attr));
+  const pair = document.createElement('div');
+  pair.className = 'reader-pair';
+  const anchor = document.createElement('div');
+  anchor.className = 'reader-anchor';
+  const lowerLike = lower.querySelector('[data-like]');
+  const lowerShare = lower.querySelector('[data-share]');
+  lowerLike.querySelector('[data-count]').textContent = '';
+  pair.append(lowerLike, lowerShare);
+  anchor.append(pair);
+  lower.append(anchor);
+  q('.article-back').append(lower);
+  const shareButton = tools.querySelector('[data-share]');
+  lowerShare.onclick = () => shareButton.click();
+  lowerShare.title = 'Share this essay';
+  new MutationObserver(() => {
+    if (shareButton.classList.contains('is-copied')) tell('Link copied');
+  }).observe(shareButton, {attributes:true, attributeFilter:['class']});
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const touch = matchMedia('(any-pointer: coarse), (max-width: 760px)');
+  let state = 'top', motion, scrollFrame;
+  function placePair() {
+    scrollFrame = 0;
+    const nearEnd = anchor.getBoundingClientRect().top <= innerHeight - 48;
+    const next = nearEnd ? 'footer' : tools.getBoundingClientRect().bottom <= 0 ? 'floating' : 'top';
+    if (state === next) return;
+    const before = pair.getBoundingClientRect();
+    const previous = state;
+    state = next;
+    motion?.cancel();
+    pair.classList.remove('is-leaving');
+    pair.classList.toggle('is-floating', next === 'floating');
+    if (reduced.matches || !pair.animate) return;
+    const easing = 'cubic-bezier(.2,.82,.22,1)';
+    const tucked = {opacity:0, transform:'translateY(14px) scale(.92)'};
+    const still = {opacity:1, transform:'none'};
+    if (previous === 'top' && next === 'floating') {
+      motion = pair.animate([tucked, still], {duration:300,easing});
+    } else if (previous === 'floating' && next === 'top') {
+      // Keep the exiting pill fixed until it has faded below the text.
+      pair.classList.add('is-floating','is-leaving');
+      motion = pair.animate([still,tucked], {duration:170,easing:'ease-in'});
+      motion.onfinish = () => {
+        if (state === 'top') pair.classList.remove('is-floating','is-leaving');
+      };
+    } else if (next === 'floating' || previous === 'floating') {
+      const after = pair.getBoundingClientRect();
+      const dx = before.left - after.left, dy = before.top - after.top;
+      // Avoid flying across the viewport on anchor jumps and fast flings.
+      if (Math.abs(dy) < 100) {
+        motion = pair.animate([{transform:'translate('+dx+'px,'+dy+'px)'},still], {duration:340,easing});
+      } else {
+        motion = pair.animate([{opacity:0},still], {duration:160});
       }
-    };
-    new MutationObserver(mirror).observe(original,{attributes:true,childList:true,subtree:true,characterData:true});
+    }
   }
+  function schedulePair() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(placePair);
+  }
+  window.addEventListener('scroll',schedulePair,{passive:true});
+  window.addEventListener('resize',schedulePair);
+  window.addEventListener('pageshow',schedulePair);
+  if (window.ResizeObserver) new ResizeObserver(schedulePair).observe(body);
+  placePair();
   const storageKey = 'jt.reader.' + path;
   const visibility = { mine: true, others: false };
   let key, timer, busy = false, selected = '', shared = '', records = [], online = false, requestID = 0;
@@ -163,7 +214,7 @@
       empty.textContent=!online?'Couldn’t load highlights. Try again in a moment.':
         !visibility.mine&&!visibility.others?'Choose whose highlights to show.':
         !visibility.mine?'No one else has highlighted a passage yet.':
-        'Select a few words in the essay to highlight them. Highlights are public and anonymous. You can also share a link without saving.';
+        (touch.matches?'Press and hold a word in the essay, then drag the handles to select a passage. Tap Highlight publicly or Share.':'Select a few words in the essay to highlight or share them.')+' Highlights are public and anonymous.';
       list.append(empty);
     }
   }
@@ -184,10 +235,12 @@
     online=true;
     const like=data.results.find(r=>r.mark==='heart');
     const liked=!!like?.mine, count=like?.total || 0;
-    heart.setAttribute('aria-pressed',String(liked));
-    heart.setAttribute('aria-label',(liked?'Unlike':'Like')+' this essay, '+count+' likes');
-    heart.title=liked?'Unlike this essay':'Like this essay';
-    q('[data-count]').textContent=count || 'Like';
+    for (const button of [heart,lowerLike]) {
+      button.setAttribute('aria-pressed',String(liked));
+      button.setAttribute('aria-label',(liked?'Unlike':'Like')+' this essay, '+count+(count===1?' like':' likes'));
+      button.title=liked?'Unlike this essay':'Like this essay';
+      button.querySelector('[data-count]').textContent=count || (button===heart?'Like':'');
+    }
     records=data.results.map(r=>{
       const anchor=fromMark(r.mark);
       return anchor && {...anchor,...r};
@@ -206,7 +259,7 @@
     try {
       await request({mark,active});
       if (mark==='heart') {
-        heart.classList.toggle('beat',active);
+        for (const button of [heart,lowerLike]) button.classList.toggle('beat',active);
         tell(active?'Liked':'Like removed');
       } else if (!panel.open) tell(active?'Highlighted anonymously':'Highlight removed');
     } catch(e) {
@@ -218,8 +271,8 @@
   function refresh() {
     if (!busy && document.visibilityState==='visible') request().catch(()=>{ online=false; if (panel.open) renderList(); });
   }
-  heart.onclick=()=>change('heart',heart.getAttribute('aria-pressed')!=='true');
-  q('[data-show]').onclick=()=>{ hide(); renderList(); panel.showModal(); if (!online) refresh(); };
+  lowerLike.onclick=heart.onclick=()=>change('heart',heart.getAttribute('aria-pressed')!=='true');
+  lower.querySelector('[data-show]').onclick=q('[data-show]').onclick=()=>{ hide(); renderList(); panel.showModal(); if (!online) refresh(); };
   q('[data-close]').onclick=()=>panel.close();
   panel.onclick=e=>{
     if (e.target===panel) {
@@ -231,51 +284,119 @@
     const group=el.dataset.group;
     showGroup(group,!visibility[group]); shared=''; paint(); renderList();
   };
-  function hide() { menu.hidden=true; selected=''; }
-  function position(mark,rect) {
-    if (!rect || rect.bottom<0 || rect.top>innerHeight || panel.open) return hide();
-    selected=mark;
-    q('[data-mark]').textContent=records.some(r=>r.mark===mark&&r.mine)?'Remove':'Highlight publicly';
-    menu.hidden=false;
-    menu.style.left=Math.max(10,Math.min(innerWidth-menu.offsetWidth-10,rect.left+(rect.width-menu.offsetWidth)/2))+'px';
-    const y=rect.top-menu.offsetHeight-10;
-    menu.style.top=Math.max(6,Math.min(innerHeight-menu.offsetHeight-6,y>=8?y:rect.bottom+10))+'px';
+  let frame, pressed = false, releaseTimer, collapseTimer;
+  const markButton = q('[data-mark]');
+  function hide() {
+    clearTimeout(collapseTimer);
+    menu.hidden=true;
+    selected='';
+    pair.classList.remove('is-selecting');
   }
-  let frame;
+  function position(mark,rect) {
+    const viewport=window.visualViewport;
+    const top=viewport?.offsetTop || 0, bottom=top+(viewport?.height || innerHeight);
+    if (!rect || rect.bottom<top || rect.top>bottom || panel.open) return hide();
+    clearTimeout(collapseTimer);
+    selected=mark;
+    markButton.textContent=records.some(r=>r.mark===mark&&r.mine)?'Remove':'Highlight publicly';
+    menu.hidden=false;
+    pair.classList.add('is-selecting');
+    if (touch.matches) {
+      // Keep the native selection handles and the OS copy menu usable.
+      const inset = parseFloat(getComputedStyle(menu).marginBottom) || 0;
+      const y = bottom - menu.offsetHeight - inset;
+      const above = rect.bottom > y-44 && rect.top > top+menu.offsetHeight+72;
+      menu.style.top=(above ? top+inset : y)+'px';
+      menu.style.left=((viewport?.offsetLeft || 0)+((viewport?.width || innerWidth)-menu.offsetWidth)/2)+'px';
+    } else {
+      menu.style.left=Math.max(10,Math.min(innerWidth-menu.offsetWidth-10,rect.left+(rect.width-menu.offsetWidth)/2))+'px';
+      const y=rect.top-menu.offsetHeight-10;
+      menu.style.top=Math.max(6,Math.min(innerHeight-menu.offsetHeight-6,y>=8?y:rect.bottom+10))+'px';
+    }
+  }
   function showSelection() {
     cancelAnimationFrame(frame);
     frame=requestAnimationFrame(()=>{
-      if (menu.contains(document.activeElement) && selected) return;
+      if (pressed) return;
       const found=currentSelection();
-      if (found) position(found.mark,found.range.getBoundingClientRect());
-      else hide();
+      if (found) {
+        position(found.mark,found.range.getBoundingClientRect());
+      } else if (!menu.contains(document.activeElement)) {
+        // Some touch browsers collapse the range before dispatching click.
+        if (touch.matches && selected && getSelection().isCollapsed) {
+          clearTimeout(collapseTimer);
+          collapseTimer=setTimeout(hide,350);
+        } else hide();
+      }
     });
   }
+  function hold() {
+    clearTimeout(collapseTimer);
+    clearTimeout(releaseTimer);
+    pressed=true;
+  }
+  function release() {
+    clearTimeout(releaseTimer);
+    releaseTimer=setTimeout(()=>{ pressed=false; showSelection(); },400);
+  }
+  menu.addEventListener('pointerdown',hold);
   menu.addEventListener('mousedown',e=>e.preventDefault());
+  // A native selection can consume the synthetic click on touch screens.
+  // Complete a stationary tap on touchend, preserving the share gesture.
+  let tap;
+  menu.addEventListener('touchstart',e=>{
+    tap = e.touches.length === 1 ? e.touches[0] : null;
+    if (tap) hold();
+  },{passive:true});
+  menu.addEventListener('touchend',e=>{
+    const end=e.changedTouches[0], button=e.target.closest('button');
+    if (tap && button && end && end.identifier===tap.identifier &&
+        Math.hypot(tap.clientX-end.clientX,tap.clientY-end.clientY)<10 && e.cancelable) {
+      e.preventDefault();
+      button.click();
+    } else release();
+    tap=null;
+  },{passive:false});
+  menu.addEventListener('touchcancel',()=>{ tap=null; release(); });
+  window.addEventListener('pointerup',()=>{ if(pressed) release(); });
+  window.addEventListener('pointercancel',()=>{ if(pressed) release(); });
   function act(action) {
     const mark=selected;
+    clearTimeout(releaseTimer);
+    pressed=false;
     hide();
     getSelection().removeAllRanges();
-    action(mark);
+    if (mark) action(mark);
   }
-  q('[data-mark]').onclick=()=>act(mark=>change(mark,!records.some(r=>r.mark===mark&&r.mine)));
+  markButton.onclick=()=>act(mark=>change(mark,!records.some(r=>r.mark===mark&&r.mine)));
   q('[data-send]').onclick=()=>act(share);
+  q('[data-dismiss]').onclick=()=>act(()=>{});
+  menu.addEventListener('focusout',e=>{
+    if (e.relatedTarget && !menu.contains(e.relatedTarget)) hide();
+  });
   document.addEventListener('selectionchange',showSelection);
   body.addEventListener('touchend',showSelection,{passive:true});
   document.addEventListener('click',e=>{
     if (menu.contains(e.target) || !getSelection().isCollapsed) return;
     const m=e.target.closest('mark[data-marked]');
-    if (m && !e.target.closest('a')) position(m.dataset.id,m.getBoundingClientRect());
-    else if (!panel.open) hide();
+    if (m && !e.target.closest('a')) {
+      cancelAnimationFrame(frame);
+      position(m.dataset.id,m.getBoundingClientRect());
+    } else if (!panel.open) hide();
   });
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape') hide();
+    if(e.key==='Escape' && !menu.hidden) act(()=>{});
     if(e.key==='Tab' && !menu.hidden && !menu.contains(document.activeElement)){
-      e.preventDefault(); q('[data-mark]').focus({preventScroll:true});
+      e.preventDefault(); markButton.focus({preventScroll:true});
     }
   });
-  window.addEventListener('scroll',showSelection,{passive:true});
-  window.addEventListener('resize',showSelection);
+  function reposition() {
+    if (!menu.hidden) showSelection();
+  }
+  window.addEventListener('scroll',reposition,{passive:true});
+  window.addEventListener('resize',reposition);
+  window.visualViewport?.addEventListener('resize',reposition);
+  window.visualViewport?.addEventListener('scroll',reposition);
   window.addEventListener('hashchange',openLink);
   window.addEventListener('focus',refresh);
   window.addEventListener('storage',e=>{
