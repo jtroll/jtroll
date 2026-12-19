@@ -1,0 +1,15 @@
+@import url("/assets/article.css");
+
+/* Keep the game controls visible on both edges of the map. */
+.article-hero {
+  aspect-ratio: 2200 / 1664;
+  max-width: 840px;
+  margin-inline: auto;
+}
+.article-figure img { height: auto; }
+.article-body .article-figure a { display: block; border: 0; cursor: zoom-in; }
+.article-figure figcaption { line-height: 1.6; }
+.article-title { text-wrap: balance; }
+@media (min-width: 861px) {
+  .article-hero { margin-bottom: 40px; max-width: clamp(640px, 84vh, 840px); }
+}
