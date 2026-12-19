@@ -9,6 +9,7 @@
 .essay-signup h2, #passages h2 {
   font: 400 31px/1.15 var(--serif); letter-spacing: -.03em; color: var(--ink); margin: 0;
 }
+.essay-signup h2 { font-size: 22px; }
 .signup-copy h2 span, #passages h2 span { color: var(--red); }
 .signup-copy p { margin-top: 8px; max-width: 36ch; }
 .signup-copy a { color: var(--ink-3); white-space: nowrap; border-bottom: 1px solid var(--rule-strong); }
