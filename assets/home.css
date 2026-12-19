@@ -115,6 +115,28 @@ ul { list-style: none; }
   background: var(--paper);
 }
 [data-theme="dark"] #wire-wave { background: var(--paper-2); }
+@media (min-width: 961px) {
+  /* Align the discs to the visible letters, allowing for the headings' top spacing. */
+  .wire-hero {
+    align-self: start;
+    margin-top: calc(28px + min(1.05vw, 13px));
+  }
+
+  /* Keep the divider full width and let the wave span the title and copy. */
+  #contact .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 44px;
+    align-items: start;
+  }
+  #contact .section-head { grid-area: 1 / 1 / 2 / -1; }
+  #contact .contact { display: contents; }
+  #contact .contact-copy { grid-area: 2 / 1; }
+  #wire-wave {
+    grid-area: 1 / 2 / 3 / 3;
+    margin-top: calc(25px + min(.75vw, 8px));
+  }
+}
 @media (max-width: 960px) {
   .hero { padding-top: 24px; }
   .hero-grid { gap: 16px; grid-template-columns: minmax(0, 1fr); }
