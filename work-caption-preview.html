@@ -16,12 +16,13 @@ stylesheet: /assets/home.css?v=wire-1
 <link rel="stylesheet" href="/assets/writing-card.css"/>
 <style>
 /* A quiet disclosure surface, with a shared reading depth for the carousel. */
+.work-carousel { --disclosure-time:540ms; --disclosure-ease:cubic-bezier(.22,1,.36,1); }
 .work-slide .card-body { font-size:14px; line-height:1.6; max-width:62ch; }
 .work-slide .card-body p { font:inherit; color:inherit; margin:0; width:100%; max-width:none; text-wrap:pretty; }
 .work-slide.is-open .card-text { cursor:pointer; }
 .context-panel {
   display:grid; grid-template-rows:0fr;
-  transition:grid-template-rows 540ms cubic-bezier(.22,1,.36,1);
+  transition:grid-template-rows var(--disclosure-time) var(--disclosure-ease);
 }
 .context-panel-inner { min-height:0; overflow:hidden; }
 .context-copy { padding-top:10px; opacity:0; transform:translateY(-5px);
@@ -40,23 +41,40 @@ stylesheet: /assets/home.css?v=wire-1
   content:""; flex:1; height:1px; background:var(--rule);
   transition:background 220ms ease;
 }
-.work-slide.is-open .card-text:hover .context-toggle,
+@media (hover:hover) and (pointer:fine) {
+  .work-slide.is-open .card-text:hover .context-toggle { color:var(--ink); }
+  .work-slide.is-open .card-text:hover .context-toggle::before,
+  .work-slide.is-open .card-text:hover .context-toggle::after { background:color-mix(in srgb,var(--ink) 30%,transparent); }
+}
 .context-toggle:focus-visible { color:var(--ink); }
-.work-slide.is-open .card-text:hover .context-toggle::before,
-.work-slide.is-open .card-text:hover .context-toggle::after { background:color-mix(in srgb,var(--ink) 30%,transparent); }
-.context-toggle svg { width:14px; height:14px; flex:none; transition:transform 540ms cubic-bezier(.22,1,.36,1); }
+.context-toggle svg { width:14px; height:14px; flex:none; transition:transform var(--disclosure-time) var(--disclosure-ease); }
 .is-context .context-toggle svg { transform:rotate(180deg); }
 .context-toggle:focus-visible { outline:2px solid var(--red-deep); outline-offset:2px; border-radius:2px; }
-.work-viewport { transition:height 540ms cubic-bezier(.22,1,.36,1); }
+.work-viewport { transition:height var(--disclosure-time) var(--disclosure-ease); }
 .work-carousel.no-anim .work-viewport { transition:none; }
-@media(max-width:720px) { .context-toggle { min-height:44px; } }
+@media(max-width:720px) {
+  .work-carousel { --disclosure-time:440ms; }
+  .work-slide .card-text { margin-top:15px; -webkit-tap-highlight-color:transparent; }
+  .work-slide .card-kicker { flex-wrap:wrap; gap:4px 10px; margin-bottom:9px; }
+  .work-slide .card-role { white-space:normal; line-height:1.35; }
+  .work-slide .card-body { font-size:15px; line-height:1.55; }
+  .work-slide .card-body p { text-wrap:wrap; }
+  .context-copy { padding-top:10px; transition:opacity 170ms ease,transform 300ms var(--disclosure-ease); }
+  .is-context .context-copy { transition:opacity 260ms ease 40ms,transform 360ms var(--disclosure-ease); }
+  .context-toggle { min-height:48px; margin-top:4px; }
+  .context-toggle svg { width:16px; height:16px; }
+  .context-toggle::before,.context-toggle::after { background:color-mix(in srgb,var(--ink) 18%,transparent); }
+  .work-slide.is-open .card-text:active .context-toggle { color:var(--ink); }
+  /* The mobile page follows the active caption; no blank space from a longer
+     neighboring caption is reserved below a short project. */
+}
 @media(prefers-reduced-motion:reduce) {
  .context-panel,.context-copy,.context-toggle,.context-toggle svg,.work-viewport { transition:none!important; }
 }
 .preview-note { padding-top:20px;padding-bottom:12px;font:400 10px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3); }
 .preview-note a { border-bottom:1px solid currentColor; }
 </style>
-<div class="wrap preview-note">Design preview · Expandable captions <a href="/">Back to live site</a></div>
+<div class="wrap preview-note">Design preview · Touch-refined captions <a href="/">Back to live site</a></div>
 <!-- ============ STICKY NAV ============ -->
 <nav class="stickynav" id="stickynav" aria-label="Section navigation">
   <a href="#writing" data-nav="writing">Writing</a>
@@ -503,7 +521,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   function fitHeight() {
     var s = slides[index], panel = s.querySelector('.context-panel');
     var target = s.offsetHeight - panel.offsetHeight + (readingExpanded ? s.querySelector('.context-copy').offsetHeight : 0);
-    viewport.style.height = Math.max(baseHeight, target + 16) + 'px';
+    viewport.style.height = (m.mobile ? target + 16 : Math.max(baseHeight, target + 16)) + 'px';
   }
   function syncContext(i) {
     var slide = slides[i], btn = slide.querySelector('.context-toggle'), panel = slide.querySelector('.context-panel');
@@ -527,6 +545,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   function measure() {
     var vw = document.documentElement.clientWidth;
     var mobile = vw <= 720;
+    m.mobile = mobile;
     if (mobile) {
       m.gap = 12;
       m.exp = Math.round(vw - 80);              // slivers of both neighbors visible
@@ -780,8 +799,10 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   viewport.addEventListener('dragstart', function(e) { e.preventDefault(); });
 
   viewport.addEventListener('pointerdown', function(e) {
-    if (e.target.closest('.card-text') && e.target.closest('.work-slide.is-open')) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    // A new contact cannot inherit a previous swipe's synthetic-click guard.
+    suppressClick = false;
+    if (e.pointerType === 'mouse' && e.target.closest('.card-text') && e.target.closest('.work-slide.is-open')) return;
+    if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
     drag = { startX: e.clientX, startY: e.clientY, active: false, lastX: e.clientX, lastT: e.timeStamp, v: 0, p: 0, dir: 0 };
   });
 
@@ -790,7 +811,10 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
     var dx = e.clientX - drag.startX;
     var dy = e.clientY - drag.startY;
     if (!drag.active) {
-      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return; // let vertical scroll through
+      // Commit to the dominant axis once intent is clear. A vertical pan
+      // belongs to the page, not to disclosure or the horizontal carousel.
+      if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)) { drag = null; suppressClick = true; return; }
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
       drag.active = true;
       viewport.setPointerCapture(e.pointerId);
       viewport.classList.add('is-dragging');
@@ -823,13 +847,13 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
     viewport.classList.remove('is-dragging');
     carousel.classList.remove('no-anim');
     var j = index + d.dir;
-    var commit = j >= 0 && j < N && (d.p > 0.35 || (d.dir === 1 ? d.v < -0.5 : d.v > 0.5));
+    var commit = e.type !== 'pointercancel' && j >= 0 && j < N && (d.p > 0.35 || (d.dir === 1 ? d.v < -0.5 : d.v > 0.5));
     startMoving();
     if (commit) index = j;
     render();
   }
   viewport.addEventListener('pointerup', endDrag);
-  viewport.addEventListener('pointercancel', endDrag);
+  viewport.addEventListener('pointercancel', function(e) { suppressClick = true; endDrag(e); });
 
   // Swallow the click that follows a drag; let taps on side cards navigate.
   viewport.addEventListener('click', function(e) {
@@ -1137,4 +1161,19 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   } catch (e) { /* noop — some embedded contexts strip console */ }
 })();
 
+</script>
+<script>
+(function(){
+  var width=Number(new URLSearchParams(location.search).get('qa'));
+  if (![320,360,390,430].includes(width)) return;
+  var shell=document.createElement('div');
+  shell.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#d3d9dc;display:flex;align-items:center;justify-content:center;overflow:auto;padding:12px';
+  var frame=document.createElement('iframe');
+  frame.title='Phone-width preview';
+  frame.style.cssText='border:0;border-radius:16px;flex:none;width:'+width+'px;height:min(844px,calc(100vh - 24px));background:#fff;box-shadow:0 8px 55px #0003';
+  frame.src=location.pathname+'?v=touch#work';
+  shell.appendChild(frame);
+  document.body.appendChild(shell);
+  Array.prototype.forEach.call(document.body.children,function(el){if(el!==shell)el.inert=true;});
+})();
 </script>
