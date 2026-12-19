@@ -1,0 +1,26 @@
+---
+layout: null
+permalink: /feed.xml
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Essays by {{ site.title | xml_escape }}</title>
+    <link>{{ '/#writing' | absolute_url | xml_escape }}</link>
+    <atom:link href="{{ '/feed.xml' | absolute_url | xml_escape }}" rel="self" type="application/rss+xml"/>
+    <description>New essays from {{ site.title | xml_escape }}.</description>
+    <language>en-US</language>
+    {% assign essays = site.pages | where: 'layout', 'article' | sort: 'published_on' | reverse %}
+    {% for essay in essays %}{% if essay.published_on and essay.robots != 'noindex' and essay.published != false %}
+    {% capture body %}{% include essay-content.html essay=essay %}{% endcapture %}
+    <item>
+      <title>{{ essay.title | xml_escape }}</title>
+      <link>{{ essay.url | absolute_url | xml_escape }}</link>
+      <guid isPermaLink="true">{{ essay.url | absolute_url | xml_escape }}</guid>
+      <pubDate>{{ essay.published_on | date_to_rfc822 }}</pubDate>
+      <description>{{ essay.summary | xml_escape }}</description>
+      <content:encoded>{{ body | xml_escape }}</content:encoded>
+    </item>
+    {% endif %}{% endfor %}
+  </channel>
+</rss>

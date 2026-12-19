@@ -1,0 +1,15 @@
+---
+layout: null
+permalink: /essays.json
+---
+{% assign essays = site.pages | where: 'layout', 'article' | sort: 'published_on' | reverse -%}
+[
+{% assign comma = '' -%}
+{% for essay in essays -%}
+{% if essay.published_on and essay.robots != 'noindex' and essay.published != false -%}
+{% capture body %}{% include essay-content.html essay=essay %}{% endcapture -%}
+{{ comma }}{"path":{{ essay.url | jsonify }},"title":{{ essay.title | jsonify }},"html":{{ body | jsonify }}}
+{% assign comma = ',' -%}
+{% endif -%}
+{% endfor -%}
+]

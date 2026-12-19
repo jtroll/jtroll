@@ -1,0 +1,8 @@
+{%- assign root_src = 'src="/' -%}
+{%- assign root_href = 'href="/' -%}
+{%- assign full_src = 'src="' | append: site.url | append: '/' -%}
+{%- assign full_href = 'href="' | append: site.url | append: '/' -%}
+{%- if include.essay.image -%}
+<p><img src="{{ include.essay.image | absolute_url | escape }}" alt="{{ include.essay.image_alt | escape }}" width="600" style="width:100%;height:auto"/></p>
+{%- endif -%}
+{{- include.essay.content | replace: root_src, full_src | replace: root_href, full_href -}}
