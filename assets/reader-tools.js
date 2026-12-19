@@ -147,14 +147,22 @@
     return fromMark(mark) ? {mark, range} : null;
   }
   const visible = r => (visibility.mine && r.mine) || (visibility.others && r.total > r.mine);
+  // Use the same ranges for painting and for the sheet. A shared link can
+  // point to an unsaved passage or to one that's already in the list.
+  function activePassages() {
+    const active=records.filter(visible);
+    if (shared && !active.some(r=>r.mark===shared)) {
+      const jump=records.find(r=>r.mark===shared) || fromMark(shared);
+      if (jump) active.push(jump);
+    }
+    return active;
+  }
   let picking=false, firstWord, draft, needsPaint=false;
   function paint() {
     needsPaint=false;
     body.querySelectorAll('mark[data-marked]').forEach(m => m.replaceWith(m.firstChild));
     body.normalize();
-    const active = records.filter(visible);
-    const jump = shared && fromMark(shared);
-    if (jump) active.unshift(jump);
+    const active = activePassages();
     if (draft) active.unshift(draft);
     if (!active.length) return;
     // Split each affected text node only at boundaries. Inline links, italics
@@ -163,6 +171,7 @@
     const nodes = [];
     while (walk.nextNode()) nodes.push(walk.currentNode);
     let offset = 0;
+    const focusStops=new Set();
     for (const node of nodes) {
       const start = offset, end = offset += node.length;
       const hits = active.filter(r => r.at < end && r.end > start);
@@ -177,6 +186,25 @@
         const m=document.createElement('mark');
         m.dataset.marked = hit === draft ? 'draft' : hit.mark === shared ? 'jump' : hit.mine && visibility.mine ? 'me' : 'them';
         m.dataset.id=hit.mark;
+        if (!picking && text.trim()) {
+          // Multiple saves of one quote strengthen its underline but still
+          // offer just one action. Never add up readers across different quotes.
+          const popular=visibility.others && overlap.some(r=>r.total>1);
+          if (popular || overlap.length>1 && visibility.others && overlap.some(r=>r.total>r.mine)) {
+            m.setAttribute('data-emphasis','');
+          }
+          if (overlap.length>1 && !node.parentElement.closest('a')) {
+            m.dataset.overlap=String(a);
+            const group=overlap.map(r=>r.mark).join(' ');
+            if (!focusStops.has(group)) {
+              focusStops.add(group);
+              m.tabIndex=0;
+              m.setAttribute('role','button');
+              m.setAttribute('aria-haspopup','dialog');
+              m.setAttribute('aria-label',text.trim()+', show '+overlap.length+' overlapping highlights');
+            }
+          }
+        }
         m.textContent=text;
         fragment.append(m);
       }
@@ -217,7 +245,12 @@
     if (cls) el.className=cls;
     return el;
   }
+  let passageOffset=null;
   function renderList() {
+    const local=passageOffset!==null;
+    const items=local ? activePassages().filter(r=>r.at<=passageOffset && passageOffset<r.end) : records.filter(visible);
+    panel.classList.toggle('is-overlap',local);
+    q('[data-here-count]').textContent=local ? items.length+(items.length===1?' passage here':' passages here') : '';
     for (const el of panel.querySelectorAll('[data-group]')) {
       const group=el.dataset.group, own=group==='mine';
       const count=records.filter(r=>own?r.mine:r.total>r.mine).length;
@@ -225,9 +258,9 @@
       el.setAttribute('aria-pressed',String(visibility[group]));
     }
     list.replaceChildren();
-    for (const r of records.filter(visible)) {
+    for (const r of items) {
       const row=document.createElement('div'), by=document.createElement('small');
-      by.textContent=r.mine ? (r.total===1?'You':'You and '+(r.total-1)+' more') :
+      by.textContent=!r.total?'Shared passage':r.mine ? (r.total===1?'You':'You and '+(r.total-1)+' more') :
         r.total+(r.total===1?' reader':' readers');
       row.append(by,button(r.text,()=>jumpTo(r.mark),'quote'),button('Share ↗',()=>share(r.mark)));
       row.append(button(r.mine?'Remove':'Highlight publicly',()=>change(r.mark,!r.mine)));
@@ -235,7 +268,7 @@
     }
     if (!list.children.length) {
       const empty=document.createElement('p');
-      empty.textContent=!online?'Couldn’t load highlights. Try again in a moment.':
+      empty.textContent=local?'No highlights left here.':!online?'Couldn’t load highlights. Try again in a moment.':
         !visibility.mine&&!visibility.others?'Choose whose highlights to show.':
         !visibility.mine?'No one else has highlighted a passage yet.':
         (touch.matches?'Tap “Add a highlight” to choose the first and last words of a passage.':'Select a few words in the essay to highlight or share them.')+' Highlights are public and anonymous.';
@@ -289,7 +322,16 @@
     if (!busy && document.visibilityState==='visible') request().catch(()=>{ online=false; if (panel.open) renderList(); });
   }
   lowerLike.onclick=heart.onclick=()=>change('heart',heart.getAttribute('aria-pressed')!=='true');
-  lowerHighlights.onclick=q('[data-show]').onclick=()=>{ hide(); renderList(); panel.showModal(); if (!online) refresh(); };
+  function openPassages(offset=null) {
+    hide();
+    passageOffset=offset;
+    renderList();
+    if (!panel.open) panel.showModal();
+    else q('[data-group="mine"]').focus({preventScroll:true});
+    list.scrollTop=0;
+    if (!online) refresh();
+  }
+  lowerHighlights.onclick=q('[data-show]').onclick=q('[data-all-passages]').onclick=()=>openPassages();
   q('[data-close]').onclick=()=>panel.close();
   panel.onclick=e=>{
     if (e.target===panel) {
@@ -461,10 +503,16 @@
     const m=e.target.closest('mark[data-marked]');
     if (m && !e.target.closest('a')) {
       cancelAnimationFrame(frame);
-      position(m.dataset.id,m.getBoundingClientRect());
+      if (m.hasAttribute('data-overlap')) openPassages(Number(m.dataset.overlap));
+      else position(m.dataset.id,m.getBoundingClientRect());
     } else if (!panel.open) hide();
   });
   document.addEventListener('keydown',e=>{
+    if ((e.key==='Enter'||e.key===' ') && e.target.matches?.('mark[data-overlap][role="button"]')) {
+      e.preventDefault();
+      if (!e.repeat) openPassages(Number(e.target.dataset.overlap));
+      return;
+    }
     if(e.key==='Escape' && !menu.hidden) act(()=>{});
     if(e.key==='Tab' && !menu.hidden && !menu.contains(document.activeElement)){
       e.preventDefault(); (hint.textContent ? q('[data-dismiss]') : markButton).focus({preventScroll:true});
