@@ -1,0 +1,215 @@
+---
+layout: site
+title: About — Chronograph preview
+permalink: /about-chronograph/
+robots: noindex
+stylesheet: /assets/home.css?v=about-chronograph
+---
+<style>
+/* Chronograph — a paced editorial chronology rather than a duration chart. */
+#about .about-wrap { max-width:none; }
+#about .about-wrap > p { max-width:760px; }
+#about .about__more-inner { overflow:clip; }
+#about .about__more-inner > h3 { margin-top:56px; margin-bottom:32px; }
+.chronograph { --rail:112px; --gutter:clamp(24px,4.2vw,64px); --ease:cubic-bezier(.22,1,.36,1); position:relative; list-style:none; margin:0; padding:0; }
+.chrono-entry { position:relative; display:grid; grid-template-columns:var(--rail) minmax(0,1fr); column-gap:var(--gutter); padding:clamp(28px,4vw,54px) 0; min-height:220px; }
+.chrono-boundary { position:absolute; inset:0 0 auto; height:1px; background:var(--rule); pointer-events:none; }
+.chrono-boundary::after { content:""; position:absolute; inset:0; background:var(--ink); opacity:0; transform:scaleX(.12); transform-origin:left; transition:transform 950ms var(--ease),opacity 450ms ease; }
+.chrono-entry.is-current .chrono-boundary::after { opacity:.56; transform:scaleX(1); }
+.chrono-rail { position:absolute; inset:0 auto 0 0; width:var(--rail); pointer-events:none; }
+.chrono-tick { position:absolute; top:var(--at); left:0; width:100%; height:1px; background:var(--rule); color:var(--ink-3); transition:color 280ms ease,background 280ms ease; }
+.chrono-tick > span { position:absolute; top:9px; left:0; font:400 12px/1 var(--mono); font-variant-numeric:tabular-nums; transform-origin:top left; transition:transform 550ms var(--ease),color 280ms ease; }
+.chrono-tick::after { content:""; position:absolute; top:-1px; left:0; height:3px; width:17px; background:var(--red); opacity:0; transform:scaleX(.25); transform-origin:left; transition:transform 450ms var(--ease),opacity 250ms ease; }
+.chrono-tick.is-year { color:var(--ink); background:var(--rule-strong,var(--rule)); }
+.chrono-tick.is-year > span { transform:scale(1.6); color:var(--ink); }
+.chrono-tick.is-year::after { opacity:1; transform:scaleX(1); }
+.chrono-body { grid-column:2; display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); align-items:center; gap:clamp(24px,4vw,58px); min-width:0; }
+.chrono-text .chrono-body { grid-template-columns:minmax(0,680px); }
+.career-copy { min-width:0; }
+.chronograph h4 { font:400 clamp(32px,4.1vw,61px)/1.03 var(--serif); letter-spacing:-.045em; color:var(--ink); margin:0 0 10px; text-wrap:balance; }
+.career-date,.career-company,.career-role { display:block; font:400 10px/1.55 var(--mono); letter-spacing:.075em; color:var(--ink-3); text-transform:uppercase; }
+.career-date { color:var(--ink); margin-bottom:5px; }
+.career-company { margin-bottom:10px; }
+.career-role { margin-bottom:20px; }
+.chronograph .career-copy p,.career-outside p { font-size:16px; line-height:1.65; margin:0 0 12px; color:var(--ink-2); }
+.chronograph .career-copy p:last-child { margin:0; }
+.career-art { min-width:0; display:flex; align-items:center; justify-content:center; padding:16px 12px; isolation:isolate; transform:translate3d(0,var(--art-y,0px),0) rotate(var(--art-r,0deg)); opacity:var(--art-alpha,1); }
+.career-artifact { display:block; width:min(100%,380px); height:auto; max-height:310px; object-fit:contain; border-radius:5px; transform:rotate(var(--pose,-3deg)); filter:drop-shadow(0 2px 3px #0002) drop-shadow(0 18px 22px #0002); transition:transform 650ms var(--ease),filter 350ms ease; position:relative; }
+.chrono-cruise .career-artifact { --pose:3deg; }
+.chrono-neural .career-artifact { --pose:0deg; }
+.career-artifact--phone { width:auto; max-width:88%; max-height:320px; border-radius:0; }
+.career-art--pair { padding-inline:0; }
+.career-art--pair .career-artifact { max-width:52%; max-height:285px; transform:translateX(var(--fan,0px)) rotate(-6deg); }
+.career-art--pair .career-artifact + .career-artifact { margin-left:-9%; transform:translateY(18px) translateX(calc(-1 * var(--fan,0px))) rotate(7deg); }
+@media(hover:hover) and (pointer:fine) {
+ .career-art .career-artifact:hover { transform:translateY(-7px) rotate(0deg) scale(1.06); filter:drop-shadow(0 3px 5px #0002) drop-shadow(0 22px 28px #0003); z-index:2; }
+}
+.chrono-google { min-height:210px; }
+.chrono-before .chrono-rail::before { content:"Before"; position:absolute; top:9px; font:400 12px/1 var(--mono); color:var(--ink-3); }
+.career-outside { margin-top:18px; border-top:1px solid var(--rule); padding:20px 0 12px; display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:48px; align-items:center; }
+.career-outside > div:first-child { max-width:760px; }
+@media(max-width:1000px) {
+ .chronograph { --rail:78px; --gutter:28px; }
+ .chrono-body { gap:24px; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
+ .chronograph h4 { font-size:clamp(30px,4vw,46px); }
+ .career-artifact--phone { max-height:255px; }
+}
+@media(max-width:720px) {
+ .chronograph { --rail:42px; --gutter:16px; }
+ .chrono-entry { padding:26px 0 34px; min-height:0; }
+ .chrono-body,.chrono-text .chrono-body { grid-template-columns:minmax(0,1fr); gap:12px; }
+ .chronograph h4 { font-size:clamp(30px,7vw,43px); }
+ .chrono-tick > span { font-size:10px; }
+ .chrono-tick.is-year > span { transform:scale(1.12); }
+ .chrono-tick::after { width:13px; }
+ .career-role { margin-bottom:14px; }
+ .career-art { padding:8px 12px; max-width:285px; justify-self:center; }
+ .career-artifact { max-height:210px; }
+ .career-artifact--phone,.career-art--pair .career-artifact { max-height:220px; }
+ .career-outside { grid-template-columns:1fr; gap:8px; }
+ .career-outside .career-art { justify-self:start; }
+ .chrono-before .chrono-rail::before { font-size:9px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .chrono-boundary::after,.chrono-tick,.chrono-tick > span,.chrono-tick::after,.career-artifact,.about__more { transition:none!important; }
+ .career-art { transform:none!important; opacity:1!important; }
+ .career-art--pair .career-artifact { --fan:0px!important; }
+}
+</style>
+<div class="wrap" style="padding-top:24px"><p style="font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase">Design preview · Chronograph · <a href="/">Back to live site</a></p></div>
+<section class="section" id="about">
+  <div class="wrap">
+    <header class="section-head">
+      <h2 class="section-title">About<span class="dot">.</span></h2>
+      <p class="section-lede" hidden></p>
+    </header>
+
+    <div class="about-wrap about" data-expanded="true">
+      <p>I&rsquo;m a design leader focused on 0&ndash;1 product work in both hardware/software and pure software environments &mdash; making hard new things real and useful at scale.</p>
+      <p>Currently I&rsquo;m a design director at <a href="https://www.google.com/" target="_blank" rel="noopener">Google</a>, working on <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a> and supporting its agents platform. Before this I was senior director of design for one of <a href="https://www.sofi.com/" target="_blank" rel="noopener">SoFi</a>&rsquo;s three group business units, led design for Cruise&rsquo;s ridehail consumer experience, and spent 10 years at <a href="https://facebook.design/" target="_blank" rel="noopener">Meta</a> &mdash; most recently building the experience design org for neural interfaces in their AR division.</p>
+      <p>I&rsquo;m invested most in products that do the greatest amount of good I can manage &mdash; human connection, underserved communities, trust &amp; safety, public information, and creating access to the previously inaccessible. I&rsquo;ve also co-founded two startups, advised others, and spent a few years at <a href="https://www.ideo.com/" target="_blank" rel="noopener">IDEO</a>.</p>
+
+      <div id="about-more" class="about__more" aria-hidden="false">
+        <div class="about__more-inner">
+          <h3>Since you're feeling expansive</h3>
+          <ol class="chronograph" aria-label="Career chronology">
+<li class="chrono-entry chrono-google chrono-text" id="career-google">
+  <div class="chrono-rail" aria-hidden="true"><span class="chrono-tick" data-year="2026" style="--at:0%"><span>2026</span></span></div>
+  <span class="chrono-boundary" aria-hidden="true"></span>
+  <div class="chrono-body"><div class="career-copy"><h4>Google</h4><span class="career-date">NOV 2026 — PRESENT</span><div class="career-role">Design Director · Gemini</div><p>I joined Google to help realize what I’ve long felt is one of the highest-potential parts of frontier AI: long-running agents. Building technology that can act with trustable, auditable autonomy presents an extraordinary opportunity to change how people get work done.</p></div></div>
+</li>
+<li class="chrono-entry chrono-sofi" id="career-sofi">
+  <div class="chrono-rail" aria-hidden="true"><span class="chrono-tick" data-year="2025" style="--at:36%"><span>2025</span></span><span class="chrono-tick" data-year="2024" style="--at:73%"><span>2024</span></span></div>
+  <span class="chrono-boundary" aria-hidden="true"></span>
+  <div class="chrono-body"><div class="career-copy"><h4>SoFi</h4><span class="career-date">JUL 2024 — NOV 2026</span><div class="career-role">Senior Director of Design · Member Group Business Unit</div><p>Led design across AI-in-product, membership, growth, global navigation, premium features and personal finance. In a world with increasing divides between the haves and have-nots, I found meaning in giving everyday people power at their fingertips previously only available to the wealthy.</p></div><div class="career-art" aria-hidden="true"><img class="career-artifact" src="/assets/work_sofi.webp" alt="" loading="lazy" decoding="async" draggable="false"/></div></div>
+</li>
+<li class="chrono-entry chrono-cruise" id="career-cruise">
+  <div class="chrono-rail" aria-hidden="true"><span class="chrono-tick" data-year="2023" style="--at:0%"><span>2023</span></span></div>
+  <span class="chrono-boundary" aria-hidden="true"></span>
+  <div class="chrono-body"><div class="career-copy"><h4>Cruise</h4><span class="career-date">OCT — DEC 2023</span><div class="career-role">Head of Product Design · Ridehail Consumer Experiences</div><p>Led design for Cruise’s ridehail consumer experiences, supporting roughly 80% of its business. I joined with the goal of scaling to 13 new cities in one year, supporting three novel vehicle platforms, interior and exterior vehicle experiences and our mobile apps.</p></div><div class="career-art" aria-hidden="true"><img class="career-artifact" src="/assets/work_cruise.webp" alt="" loading="lazy" decoding="async" draggable="false"/></div></div>
+</li>
+<li class="chrono-entry chrono-neural" id="career-neural">
+  <div class="chrono-rail" aria-hidden="true"><span class="chrono-tick" data-year="2022" style="--at:34%"><span>2022</span></span><span class="chrono-tick" data-year="2021" style="--at:70%"><span>2021</span></span></div>
+  <span class="chrono-boundary" aria-hidden="true"></span>
+  <div class="chrono-body"><div class="career-copy"><span class="career-company">Meta / Facebook · 2013–2023</span><h4>Neural Interfaces</h4><span class="career-date">2021 — 2023</span><div class="career-role">Reality Labs · Head of Experience Design</div><p>Built multiple 0–1 hardware/software product lines in the augmented reality and wearables space, culminating in products both launched — like the neural wristbands and Muse Spark — and still in development. Hired and built five design teams pioneering new input technology, with 12+ patents filed in novel user interfaces.</p></div><div class="career-art" aria-hidden="true"><img class="career-artifact" src="/assets/scenes/rl/neural-contact-still.webp" alt="" loading="lazy" decoding="async" draggable="false"/></div></div>
+</li>
+<li class="chrono-entry chrono-incubator" id="career-incubator">
+  <div class="chrono-rail" aria-hidden="true"><span class="chrono-tick" data-year="2020" style="--at:35%"><span>2020</span></span></div>
+  <span class="chrono-boundary" aria-hidden="true"></span>
+  <div class="chrono-body"><div class="career-copy"><h4>Community Incubator</h4><span class="career-date">2020 — 2021</span><div class="career-role">Facebook</div><p>Originated multiple 0–1 products exploring new ways to build meaningful communities, with lasting impact on the ways all Facebook communities interact today.</p></div><div class="career-art career-art--pair" aria-hidden="true"><img class="career-artifact career-artifact--phone" src="/assets/work_campus_phone.webp" alt="" loading="lazy" decoding="async" draggable="false"/><img class="career-artifact career-artifact--phone" src="/assets/work_neighborhoods_phone.webp" alt="" loading="lazy" decoding="async" draggable="false"/></div></div>
+</li>
+<li class="chrono-entry chrono-events" id="career-events">
+  <div class="chrono-rail" aria-hidden="true"><span class="chrono-tick" data-year="2019" style="--at:27%"><span>2019</span></span><span class="chrono-tick" data-year="2018" style="--at:51%"><span>2018</span></span><span class="chrono-tick" data-year="2017" style="--at:76%"><span>2017</span></span></div>
+  <span class="chrono-boundary" aria-hidden="true"></span>
+  <div class="chrono-body"><div class="career-copy"><h4>Events &amp; Local</h4><span class="career-date">2017 — 2020</span><div class="career-role">Facebook</div><p>Supported Facebook’s Events products and Local app, helping people spend more time with close friends and family in the real world. Oversaw 12+ major feature and service launches, including an all-new social map and data that went on to be used company-wide. Our standalone Facebook Local app (and sibling tab within the Facebook app) had greater retention and stickiness than Yelp in the US, just before the pandemic hit… and killed global local discovery intent for the next three years. Those were interesting times.</p></div><div class="career-art" aria-hidden="true"><img class="career-artifact career-artifact--phone" src="/assets/work_events_phone.webp" alt="" loading="lazy" decoding="async" draggable="false"/></div></div>
+</li>
+<li class="chrono-entry chrono-core" id="career-core">
+  <div class="chrono-rail" aria-hidden="true"><span class="chrono-tick" data-year="2016" style="--at:24%"><span>2016</span></span><span class="chrono-tick" data-year="2015" style="--at:46%"><span>2015</span></span><span class="chrono-tick" data-year="2014" style="--at:68%"><span>2014</span></span><span class="chrono-tick" data-year="2013" style="--at:87%"><span>2013</span></span></div>
+  <span class="chrono-boundary" aria-hidden="true"></span>
+  <div class="chrono-body"><div class="career-copy"><h4>Core Experiences</h4><span class="career-date">2013 — 2017</span><div class="career-role">Facebook · Community Integrity &amp; core products</div><p>Helped pioneer some of the industry’s first mature social content moderation and help products — from AI/ML chatbot technology to reporting and help center tools that scaled across 120 languages.</p><p>Co-created Facebook’s first Android design and navigation system in service of better emerging-market support, and worked across News Feed and expression products. Remember sticker comments? You can blame me for those.</p></div><div class="career-art career-art--pair" aria-hidden="true"><img class="career-artifact career-artifact--phone" src="/assets/work_communityintegrity_phone.webp" alt="" loading="lazy" decoding="async" draggable="false"/><img class="career-artifact career-artifact--phone" src="/assets/work_coreexperiences_phone.webp" alt="" loading="lazy" decoding="async" draggable="false"/></div></div>
+</li>
+<li class="chrono-entry chrono-before" id="career-before">
+  <div class="chrono-rail" aria-hidden="true"></div>
+  <span class="chrono-boundary" aria-hidden="true"></span>
+  <div class="chrono-body"><div class="career-copy"><h4>The before times.</h4><span class="career-date">PRE-2013</span><div class="career-role">Journalism, entrepreneurship, consulting &amp; IDEO</div><p>I started my career in tech and environmental journalism before transitioning into design, running a small consultancy and working alongside great folks at IDEO.</p><p>I went on to co-found two startups: one built around a patented approach to crowdsourcing wait times at local businesses, and another exploring camera-first social creation (imagine if Draw Something and Instagram had a baby). One reached 100,000 users in three months. Then came Facebook.</p></div><div class="career-art" aria-hidden="true"><img class="career-artifact" src="/assets/work_08_prefacebook.webp" alt="" loading="lazy" decoding="async" draggable="false"/></div></div>
+</li>
+</ol>
+          <div class="career-outside">
+            <div><h3>Outside the day job</h3>
+            <p>After the 2016 US election I became the founding designer for <a href="http://www.makeamericadinneragain.com/" target="_blank" rel="noopener">Make America Dinner Again</a>, a passion project facilitating understanding across the political divide. We grew to over 12 chapters nationwide, with coverage everywhere from The New York Times to the BBC to The Blaze. Somehow both Oprah and Glenn Beck love us.</p>
+            <p>I live in the Bay Area with my family. Outside of software tinkering I love woodworking, photography, autocross, backpacking and talking way more than is reasonable about automotive history and cartography.</p></div>
+            <div class="career-art" aria-hidden="true"><img class="career-artifact" src="/assets/work_mada.webp" alt="" loading="lazy" decoding="async"/></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="about__toggle" type="button" aria-expanded="true" aria-controls="about-more" data-about-toggle>
+        <span class="about__toggle-label">
+          <span class="collapsed-label">Continue reading</span>
+          <span class="expanded-label">Back to brevity</span>
+        </span>
+        <span class="about__toggle-arrow" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+var btn=document.querySelector('[data-about-toggle]');
+if(!btn)return;
+btn.addEventListener('click',function(){
+var section=btn.closest('.about'), next=btn.getAttribute('aria-expanded')!=='true', more=section.querySelector('.about__more');
+btn.setAttribute('aria-expanded',String(next));
+section.setAttribute('data-expanded',String(next));
+more.setAttribute('aria-hidden',String(!next));
+more.inert=!next;
+if(!next)document.getElementById('about').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+})();
+</script>
+<script>
+(function(){
+ const root=document.querySelector('.chronograph'); if(!root)return;
+ const entries=[...root.querySelectorAll('.chrono-entry')];
+ const ticks=[...root.querySelectorAll('.chrono-tick')];
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const narrow=matchMedia('(max-width:720px)');
+ let pending=0, current=null, activeTick=null;
+ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+ function render(){
+   pending=0;
+   if(!root.offsetHeight)return;
+   const vh=window.innerHeight, focus=vh*.39;
+   const rects=entries.map(e=>e.getBoundingClientRect());
+   const idx=rects.findIndex(r=>r.top<=focus&&r.bottom>focus);
+   const chosen=entries[idx]||null;
+   const tickRects=ticks.map(t=>t.getBoundingClientRect().top);
+   let nearest=null;
+   if(chosen && chosen.id!=='career-before'){
+     for(let i=0;i<ticks.length;i++){if(tickRects[i]<=focus)nearest=ticks[i];}
+     if(!nearest)nearest=ticks[0];
+   }
+   if(chosen!==current){current?.classList.remove('is-current');chosen?.classList.add('is-current');current=chosen;}
+   if(nearest!==activeTick){activeTick?.classList.remove('is-year');nearest?.classList.add('is-year');activeTick=nearest;}
+   entries.forEach((e,i)=>{
+      const art=e.querySelector('.career-art'); if(!art)return;
+      const r=rects[i], center=r.top+r.height*.5;
+      const phase=clamp((center-vh*.5)/(vh*.72),-1,1);
+      const motion=!reduced.matches&&!narrow.matches;
+      const y=motion?phase*(e.id==='career-cruise'?22:14):0;
+      const tilt=motion?phase*(e.id==='career-neural'?4:1.5):0;
+      art.style.setProperty('--art-y',y.toFixed(2)+'px');
+      art.style.setProperty('--art-r',tilt.toFixed(2)+'deg');
+      art.style.setProperty('--art-alpha',motion?String(1-.15*Math.abs(phase)):'1');
+      art.style.setProperty('--fan',motion?(-8*Math.abs(phase)).toFixed(2)+'px':'0px');
+   });
+ }
+ function schedule(){if(!pending)pending=requestAnimationFrame(render);}
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule,{passive:true});
+ reduced.addEventListener('change',schedule);narrow.addEventListener('change',schedule);
+ if(window.ResizeObserver)new ResizeObserver(schedule).observe(root);
+ document.fonts?.ready.then(schedule);
+ schedule();
+})();
+</script>
