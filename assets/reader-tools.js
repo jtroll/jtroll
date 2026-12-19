@@ -125,27 +125,37 @@
     if (text.length < 3 || text.length > 1000 || end > content.length || checksum(text) !== check) return null;
     return {mark,at,end,text};
   }
+  function offsetAt(node, offset) {
+    const prefix = document.createRange();
+    prefix.selectNodeContents(body);
+    prefix.setEnd(node, offset);
+    return prefix.toString().length;
+  }
+  function passage(at,end) {
+    const text = content.slice(at,end);
+    return at + '-' + text.length + '-' + checksum(text);
+  }
   function currentSelection() {
     const s = getSelection();
     if (!s.rangeCount || s.isCollapsed) return null;
     const range = s.getRangeAt(0);
     if (!body.contains(range.commonAncestorContainer)) return null;
-    const prefix = document.createRange();
-    prefix.selectNodeContents(body);
-    prefix.setEnd(range.startContainer,range.startOffset);
     const raw = range.toString(), text = raw.trim();
     if (text.length < 3 || text.length > 1000) return null;
-    const at = prefix.toString().length + raw.length - raw.trimStart().length;
-    const mark = at + '-' + text.length + '-' + checksum(text);
+    const at = offsetAt(range.startContainer,range.startOffset) + raw.length - raw.trimStart().length;
+    const mark = passage(at,at+text.length);
     return fromMark(mark) ? {mark, range} : null;
   }
   const visible = r => (visibility.mine && r.mine) || (visibility.others && r.total > r.mine);
+  let picking=false, firstWord, draft, needsPaint=false;
   function paint() {
+    needsPaint=false;
     body.querySelectorAll('mark[data-marked]').forEach(m => m.replaceWith(m.firstChild));
     body.normalize();
     const active = records.filter(visible);
     const jump = shared && fromMark(shared);
     if (jump) active.unshift(jump);
+    if (draft) active.unshift(draft);
     if (!active.length) return;
     // Split each affected text node only at boundaries. Inline links, italics
     // and overlapping highlights keep their structure.
@@ -162,10 +172,10 @@
       for (let i=1; i<cuts.length; i++) {
         const a=cuts[i-1], b=cuts[i], text=node.data.slice(a-start,b-start);
         const overlap = hits.filter(r => r.at < b && r.end > a);
-        const hit = overlap.find(r => r.mark === shared) || overlap.find(r => r.mine && visibility.mine) || overlap[0];
+        const hit = overlap.find(r => r === draft) || overlap.find(r => r.mark === shared) || overlap.find(r => r.mine && visibility.mine) || overlap[0];
         if (!hit) { fragment.append(text); continue; }
         const m=document.createElement('mark');
-        m.dataset.marked = hit.mark === shared ? 'jump' : hit.mine && visibility.mine ? 'me' : 'them';
+        m.dataset.marked = hit === draft ? 'draft' : hit.mark === shared ? 'jump' : hit.mine && visibility.mine ? 'me' : 'them';
         m.dataset.id=hit.mark;
         m.textContent=text;
         fragment.append(m);
@@ -228,7 +238,7 @@
       empty.textContent=!online?'Couldn’t load highlights. Try again in a moment.':
         !visibility.mine&&!visibility.others?'Choose whose highlights to show.':
         !visibility.mine?'No one else has highlighted a passage yet.':
-        (touch.matches?'Press and hold a word in the essay, then drag the handles to select a passage. Tap Highlight publicly or Share.':'Select a few words in the essay to highlight or share them.')+' Highlights are public and anonymous.';
+        (touch.matches?'Tap “Add a highlight” to choose the first and last words of a passage.':'Select a few words in the essay to highlight or share them.')+' Highlights are public and anonymous.';
       list.append(empty);
     }
   }
@@ -257,7 +267,7 @@
       if (update.active) showGroup('mine',true);
       shared='';
     }
-    if (getSelection().isCollapsed) paint();
+    if (getSelection().isCollapsed) paint(); else needsPaint=true;
     if (panel.open) renderList();
   }
   async function change(mark,active) {
@@ -292,20 +302,82 @@
     showGroup(group,!visibility[group]); shared=''; paint(); renderList();
   };
   let frame, pressed = false, releaseTimer, collapseTimer;
-  const markButton = q('[data-mark]');
+  const markButton = q('[data-mark]'), hint = q('[data-pick-hint]');
+  function labelAction(mark) {
+    markButton.textContent=records.some(r=>r.mark===mark&&r.mine)?'Remove':'Highlight publicly';
+  }
   function hide() {
     clearTimeout(collapseTimer);
     menu.hidden=true;
     selected='';
     pill.classList.remove('is-selecting');
+    if (picking) {
+      picking=false;
+      firstWord=null;
+      hint.textContent='';
+      body.classList.remove('is-picking');
+      menu.classList.remove('is-picking');
+      if (draft) { draft=null; paint(); }
+    }
   }
+  // A tap on either end of a passage works even in browsers where the
+  // native text-selection menu takes over the next touch.
+  q('[data-pick]').onclick=()=>{
+    panel.close();
+    getSelection().removeAllRanges();
+    picking=true;
+    body.classList.add('is-picking');
+    menu.classList.add('is-picking');
+    menu.style.removeProperty('top');
+    menu.style.removeProperty('left');
+    hint.textContent='Tap the first word';
+    menu.hidden=false;
+    pill.classList.add('is-selecting');
+    const rect=body.getBoundingClientRect();
+    if (rect.top>innerHeight-135 || rect.bottom<90) {
+      body.scrollIntoView({block:rect.bottom<90?'end':'start'});
+    }
+  };
+  function wordAt(x,y) {
+    const pos=document.caretPositionFromPoint?.(x,y);
+    const range=pos ? null : document.caretRangeFromPoint?.(x,y);
+    const node=pos?.offsetNode || range?.startContainer;
+    if (!node || node.nodeType!==Node.TEXT_NODE || !body.contains(node)) return;
+    const index=offsetAt(node, pos?.offset ?? range.startOffset);
+    // Work against the same text as stored highlights, across inline tags.
+    let at=index, end=index;
+    while (at>0 && !/\s/.test(content[at-1])) at--;
+    while (end<content.length && !/\s/.test(content[end])) end++;
+    if (at<end) return {at,end};
+  }
+  body.addEventListener('click',e=>{
+    if (!picking) return;
+    e.preventDefault();
+    const word=wordAt(e.clientX,e.clientY);
+    if (!word) return;
+    if (!firstWord) {
+      draft=firstWord=word;
+      hint.textContent='Tap the last word';
+    } else {
+      const at=Math.min(firstWord.at,word.at), end=Math.max(firstWord.end,word.end);
+      if (end-at<3 || end-at>1000) {
+        tell(end-at<3?'Choose at least 3 characters.':'Choose a shorter passage (up to 1,000 characters).');
+        return;
+      }
+      draft={at,end};
+      selected=passage(at,end);
+      labelAction(selected);
+      hint.textContent='';
+    }
+    paint();
+  });
   function position(mark,rect) {
     const viewport=window.visualViewport;
     const top=viewport?.offsetTop || 0, bottom=top+(viewport?.height || innerHeight);
     if (!rect || rect.bottom<top || rect.top>bottom || panel.open) return hide();
     clearTimeout(collapseTimer);
     selected=mark;
-    markButton.textContent=records.some(r=>r.mark===mark&&r.mine)?'Remove':'Highlight publicly';
+    labelAction(mark);
     menu.hidden=false;
     pill.classList.add('is-selecting');
     if (touch.matches) {
@@ -324,7 +396,8 @@
   function showSelection() {
     cancelAnimationFrame(frame);
     frame=requestAnimationFrame(()=>{
-      if (pressed) return;
+      if (pressed || picking) return;
+      if (needsPaint && getSelection().isCollapsed) paint();
       const found=currentSelection();
       if (found) {
         position(found.mark,found.range.getBoundingClientRect());
@@ -379,12 +452,12 @@
   q('[data-send]').onclick=()=>act(share);
   q('[data-dismiss]').onclick=()=>act(()=>{});
   menu.addEventListener('focusout',e=>{
-    if (e.relatedTarget && !menu.contains(e.relatedTarget)) hide();
+    if (!picking && e.relatedTarget && !menu.contains(e.relatedTarget)) hide();
   });
   document.addEventListener('selectionchange',showSelection);
   body.addEventListener('touchend',showSelection,{passive:true});
   document.addEventListener('click',e=>{
-    if (menu.contains(e.target) || !getSelection().isCollapsed) return;
+    if (picking || menu.contains(e.target) || !getSelection().isCollapsed) return;
     const m=e.target.closest('mark[data-marked]');
     if (m && !e.target.closest('a')) {
       cancelAnimationFrame(frame);
@@ -394,7 +467,7 @@
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape' && !menu.hidden) act(()=>{});
     if(e.key==='Tab' && !menu.hidden && !menu.contains(document.activeElement)){
-      e.preventDefault(); markButton.focus({preventScroll:true});
+      e.preventDefault(); (hint.textContent ? q('[data-dismiss]') : markButton).focus({preventScroll:true});
     }
   });
   function reposition() {
@@ -410,7 +483,7 @@
     if (e.key===storageKey && e.newValue) { key=e.newValue; refresh(); }
     for (const group in visibility) if (e.key==='jt.show.'+group) {
       visibility[group]=e.newValue==='true';
-      if (getSelection().isCollapsed) paint();
+      if (getSelection().isCollapsed) paint(); else needsPaint=true;
       if (panel.open) renderList();
     }
   });
