@@ -1,0 +1,17 @@
+name: Deliver new essays
+on:
+  page_build:
+  schedule:
+    - cron: '9,24,39,54 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: essay-delivery
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ask the reader service to check the published feed
+        run: curl --request POST --fail-with-body --show-error --silent --max-time 70 https://jt-essay-readers.jtroll2165.chatgpt.site/sync
