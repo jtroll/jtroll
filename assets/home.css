@@ -30,7 +30,7 @@ ul { list-style: none; }
 }
 
 /* ===== Hero ===== */
-.hero { padding: 64px 0 96px; }
+.hero { padding: 64px 0 96px; overflow-x: clip; }
 .hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 80px; align-items: start; }
 @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; gap: 48px; } }
 
@@ -80,28 +80,51 @@ ul { list-style: none; }
 .previously-list .dotsep { width: 4px; height: 4px; border-radius: 50%; background: var(--ink); opacity: 0.25; }
 .previously-list em { font-style: italic; }
 
-/* Avatar block */
-.avatar-block { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-@media (max-width: 960px) { .avatar-block { display: none; } }
-.avatar-frame {
-  background: var(--paper-2);
-  border-radius: 50%;
-  width: 100%; max-width: 380px; aspect-ratio: 1 / 1;
-  display: flex; align-items: flex-end; justify-content: center;
-  overflow: hidden; position: relative;
+/* A single enamel strand. The canvas extends beyond the disc for the wire and its shadow. */
+.wire-hero {
+  width: min(100%, 380px); position: relative; align-self: center;
+  margin: 0 auto; min-width: 0;
 }
-.avatar-frame img { width: 92%; object-fit: contain; object-position: bottom; }
-.avatar-frame .avatar-pose {
-  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
-  width: 92%; object-fit: contain; object-position: bottom;
-  opacity: 0; transition: opacity 220ms ease;
-  pointer-events: none;
+.wire-disc {
+  display: block; position: relative; border: 0; padding: 0; aspect-ratio: 1;
+  background: var(--paper-2); border-radius: 50%; overflow: visible;
+  touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent;
 }
-.avatar-frame .avatar-pose.is-active { opacity: 1; }
-.avatar-caption {
-  font-family: var(--mono); font-size: 11px; color: var(--ink-3); line-height: 1.5; max-width: 320px;
+.wire-disc canvas {
+  position: absolute; left: -18%; top: -18%; width: 136%; height: 136%;
+  display: block; pointer-events: none;
 }
-.avatar-caption .dot { color: var(--red); }
+#wire-stage { width: 100%; cursor: grab; user-select: none; }
+#wire-stage:active { cursor: grabbing; }
+#wire-pause {
+  position: absolute; bottom: 0; right: 0; width: 40px; height: 40px;
+  display: grid; place-items: center; color: var(--ink-3); border: 0;
+  border-radius: 50%; background: transparent; padding: 0;
+}
+#wire-pause:hover { color: var(--ink); background: var(--paper-2); }
+#wire-pause path + path, #wire-pause[aria-pressed="true"] path:first-child { display: none; }
+#wire-pause[aria-pressed="true"] path + path { display: block; }
+.wire-disc:focus-visible, #wire-pause:focus-visible { outline: 2px solid var(--red); outline-offset: 5px; }
+@media (hover: hover) and (pointer: fine) {
+  .wire-hero:not(:hover):not(:focus-within) #wire-pause[aria-pressed="false"] { opacity: 0; }
+}
+#contact .contact { display: flex; align-items: center; gap: 44px; }
+.contact-copy { flex: 1; }
+#wire-wave {
+  flex: none; width: clamp(138px, 15vw, 190px); margin-inline: min(9vw, 132px);
+  background: var(--paper);
+}
+[data-theme="dark"] #wire-wave { background: var(--paper-2); }
+@media (max-width: 960px) {
+  .hero { padding-top: 24px; }
+  .hero-grid { gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  .wire-hero { grid-row: 1; width: min(64vw, 268px); }
+  #wire-wave { margin-inline: 12px; }
+}
+@media (max-width: 720px) {
+  #contact .contact { flex-direction: column; align-items: stretch; }
+  #wire-wave { align-self: center; }
+}
 
 /* ===== Section system ===== */
 .section { padding: 96px 0; }
@@ -673,35 +696,6 @@ body.is-loaded .h1-word > span {
   white-space: nowrap;
 }
 
-/* ===== Avatar wipe-in =====
-   The circular frame fades in via .hero-anim-item on .avatar-block,
-   so the empty circle shows up on its own first. The character inside
-   is clipped to nothing at start (inset 100% from the top, so the
-   visible region collapses against the bottom edge), then a beat
-   later wipes upward — making him appear to rise into the frame.
-   A very subtle blur + fade rides along with the wipe so its leading
-   edge is soft rather than a hard cut.
-
-   Notes:
-   - This selector intentionally overrides the original
-     `.avatar-frame .avatar-pose` transition; the 220ms opacity
-     transition is restated so the pose-swap behavior is preserved.
-   - The fade uses the filter's opacity() function, NOT the CSS
-     `opacity` property — that keeps it from colliding with the
-     pose-swap mechanism, which owns CSS `opacity`. */
-.avatar-frame .avatar-pose {
-  clip-path: inset(100% 0 0 0);
-  filter: blur(4px) opacity(0);
-  transition:
-    opacity 220ms ease,
-    clip-path 470ms cubic-bezier(0.22, 1, 0.36, 1) 700ms,
-    filter 470ms cubic-bezier(0.22, 1, 0.36, 1) 700ms;
-}
-body.is-loaded .avatar-frame .avatar-pose {
-  clip-path: inset(0);
-  filter: blur(0) opacity(1);
-}
-
 /* ===== Red dot signature animations =====
    One-time pulse on the hero H1 dot at first paint. transform-origin
    is dead-center so the pulse expands symmetrically around the period.
@@ -831,7 +825,6 @@ body.is-loaded .hero h1 .dot {
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .hero-anim-item, .h1-word > span { opacity: 1 !important; transform: none !important; filter: none !important; }
   .hero h1 .dot { opacity: 1 !important; }
-  .avatar-frame .avatar-pose { clip-path: none !important; filter: none !important; }
   .photo:not(.photo-cta) img { transform: none !important; }
   .card-text { opacity: 1 !important; }
   .work-slide.is-open .card-body { opacity: 1 !important; }

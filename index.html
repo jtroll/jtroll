@@ -8,14 +8,8 @@ image: /assets/og_image.png
 image_width: 1200
 image_height: 630
 image_alt: J.T. Trollman
-stylesheet: /assets/home.css?v=work-handoff
-script: /assets/home.js?v=stable-work
-preload_images:
-- /assets/jt_avatar_wave.webp
-- /assets/jt_avatar_shrug.webp
-- /assets/jt_avatar_pointdown.webp
-- /assets/jt_avatar_lean.webp
-- /assets/jt_avatar_whatshappening.webp
+stylesheet: /assets/home.css?v=wire-1
+script: /assets/home.js?v=wire-1
 ---
 
 <!-- ============ STICKY NAV ============ -->
@@ -40,14 +34,15 @@ preload_images:
           <a class="btn btn-ghost" href="#writing">Read some writing</a>
         </div>
       </div>
-      <div class="avatar-block hero-anim-item" style="--anim-delay: 280ms">
-        <div class="avatar-frame">
-          <img class="avatar-pose is-active" data-pose="wave" src="assets/jt_avatar_wave.webp" alt="J.T. Trollman avatar" width="800" height="800"/>
-          <img class="avatar-pose" data-pose="shrug" src="assets/jt_avatar_shrug.webp" alt="" aria-hidden="true" width="800" height="800"/>
-          <img class="avatar-pose" data-pose="pointdown" src="assets/jt_avatar_pointdown.webp" alt="" aria-hidden="true" width="800" height="800"/>
-          <img class="avatar-pose" data-pose="lean" src="assets/jt_avatar_lean.webp" alt="" aria-hidden="true" width="800" height="800"/>
-          <img class="avatar-pose" data-pose="whatshappening" src="assets/jt_avatar_whatshappening.webp" alt="" aria-hidden="true" width="800" height="800"/>
-        </div>
+      <div class="wire-hero hero-anim-item" style="--anim-delay: 280ms">
+        <button type="button" class="wire-disc" id="wire-stage" aria-label="Drag to turn the wire or tap to reveal the shape" aria-keyshortcuts="ArrowLeft ArrowRight">
+          <canvas aria-hidden="true"></canvas>
+        </button>
+        <button type="button" id="wire-pause" aria-label="Pause animation">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" fill="none">
+            <path d="M8 5v14M16 5v14"/><path d="M7 4l12 8-12 8z"/>
+          </svg>
+        </button>
       </div>
     </div>
   </div>
@@ -257,13 +252,18 @@ preload_images:
       <p class="section-lede" hidden></p>
     </header>
     <div class="contact">
-      <p>Drop me a line at <a href="mailto:jt@jtroll.com">jt@jtroll.com</a>, or through whichever social media you prefer. Thanks for reading.</p>
-      <div class="contact-socials">
-        <a class="social-link" href="https://www.threads.com/@jtroll" target="_blank" rel="noopener">Threads →</a>
-        <a class="social-link" href="https://medium.com/@jtroll" target="_blank" rel="noopener">Medium →</a>
-        <a class="social-link" href="https://www.linkedin.com/in/trollman/" target="_blank" rel="noopener">LinkedIn →</a>
-        <a class="social-link" href="https://www.instagram.com/jtroll/" target="_blank" rel="noopener">Instagram →</a>
+      <div class="contact-copy">
+        <p>Drop me a line at <a href="mailto:jt@jtroll.com">jt@jtroll.com</a>, or through whichever social media you prefer. Thanks for reading.</p>
+        <div class="contact-socials">
+          <a class="social-link" href="https://www.threads.com/@jtroll" target="_blank" rel="noopener">Threads →</a>
+          <a class="social-link" href="https://medium.com/@jtroll" target="_blank" rel="noopener">Medium →</a>
+          <a class="social-link" href="https://www.linkedin.com/in/trollman/" target="_blank" rel="noopener">LinkedIn →</a>
+          <a class="social-link" href="https://www.instagram.com/jtroll/" target="_blank" rel="noopener">Instagram →</a>
+        </div>
       </div>
+      <button class="wire-disc" type="button" id="wire-wave" aria-label="Replay the wave">
+        <canvas aria-hidden="true"></canvas>
+      </button>
     </div>
   </div>
 </section>
@@ -293,3 +293,4 @@ preload_images:
     </figcaption>
   </figure>
 </div>
+<script src="/assets/home-wire.js?v=1" defer></script>
