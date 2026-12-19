@@ -96,18 +96,7 @@ ul { list-style: none; }
 }
 #wire-stage { width: 100%; cursor: grab; user-select: none; }
 #wire-stage:active { cursor: grabbing; }
-#wire-pause {
-  position: absolute; bottom: 0; right: 0; width: 40px; height: 40px;
-  display: grid; place-items: center; color: var(--ink-3); border: 0;
-  border-radius: 50%; background: transparent; padding: 0;
-}
-#wire-pause:hover { color: var(--ink); background: var(--paper-2); }
-#wire-pause path + path, #wire-pause[aria-pressed="true"] path:first-child { display: none; }
-#wire-pause[aria-pressed="true"] path + path { display: block; }
-.wire-disc:focus-visible, #wire-pause:focus-visible { outline: 2px solid var(--red); outline-offset: 5px; }
-@media (hover: hover) and (pointer: fine) {
-  .wire-hero:not(:hover):not(:focus-within) #wire-pause[aria-pressed="false"] { opacity: 0; }
-}
+.wire-disc:focus-visible { outline: 2px solid var(--red); outline-offset: 5px; }
 #contact .contact { display: flex; align-items: center; gap: 44px; }
 .contact-copy { flex: 1; }
 #wire-wave {

@@ -369,15 +369,15 @@ class Enamel{
 }
 
 const $=s=>document.querySelector(s);
-const stage=$('#wire-stage'),foot=$('#wire-wave'),pause=$('#wire-pause');
-if(!stage||!foot||!pause)return;
+const stage=$('#wire-stage'),foot=$('#wire-wave');
+if(!stage||!foot)return;
 const count=names.length;
 const hero=new Enamel(stage.firstElementChild);
 const end=new Enamel(foot.firstElementChild,5.3);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const root=document.documentElement;
-let dark=root.dataset.theme==='dark',paused=reduced.matches;
-let index=0,target=0,phase=paused?'hold':'rise',time=0,fast=false,queued=null;
+let dark=root.dataset.theme==='dark';
+let index=0,target=0,phase=reduced.matches?'hold':'rise',time=0,fast=false,queued=null;
 let backArc=false;
 let x=0,y=0,tx=0,ty=0,grip=null,dragged=false,attract=0;
 let onScreen=false,atFoot=false,wave=0,exit=0;
@@ -392,9 +392,6 @@ function refresh(){
  dirty=true;schedule();
 }
 function label(){
- pause.setAttribute('aria-pressed',paused);
- pause.title=paused?'Play animation':'Pause animation';
- pause.setAttribute('aria-label',pause.title);
  const name=names[index];
  stage.setAttribute('aria-label',phase==='hold'?name+'. Drag to turn or tap for the next sculpture.':'Drag to turn the wire or tap to reveal the shape.');
 }
@@ -421,7 +418,7 @@ function choose(i){
  if(exit>0||stage.getBoundingClientRect().top<-12){
   stage.scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});
  }
- if(paused){
+ if(reduced.matches){
   index=target=i;queued=null;fast=false;change('hold');refresh();return;
  }
  fast=true;
@@ -462,33 +459,33 @@ function tick(stamp){
   x+=gain*(tx-x);y+=gain*(ty-y);
   if(Math.abs(x-tx)<.008)x=tx;
   if(Math.abs(y-ty)<.008)y=ty;
-  if(!paused&&!grip&&exit===0)step(dt);
+  if(!reduced.matches&&!grip&&exit===0)step(dt);
   display();
-  moving=x!==tx||y!==ty||(!grip&&attract>0)||(!paused&&!grip&&exit===0&&phase!=='hold');
+  moving=x!==tx||y!==ty||(!grip&&attract>0)||(!reduced.matches&&!grip&&exit===0&&phase!=='hold');
  }else if(exit>=1&&lastPose!=='away'){
   hero.draw([],dark);lastPose='away';
  }
  if(atFoot){
-  if(!paused&&wave<4.25)wave=Math.min(4.25,wave+dt);
-  const pose=paused&&wave===0?4.25:wave;
+  if(!reduced.matches&&wave<4.25)wave=Math.min(4.25,wave+dt);
+  const pose=reduced.matches&&wave===0?4.25:wave;
   if(dirty||pose!==lastWave){
    end.draw(goodbye(pose),dark);
    lastWave=pose;
   }
-  moving||=!paused&&wave<4.25;
+  moving||=!reduced.matches&&wave<4.25;
  }
  dirty=false;
  if(moving)schedule();
- else if(onScreen&&!paused&&!grip&&exit===0&&phase==='hold'){
+ else if(onScreen&&!reduced.matches&&!grip&&exit===0&&phase==='hold'){
   const left=Math.max(0,(duration.hold-time)*1000);
-  alarm=setTimeout(()=>{if(phase==='hold'&&!paused)time=duration.hold;prev=0;schedule()},left);
+  alarm=setTimeout(()=>{if(phase==='hold'&&!reduced.matches)time=duration.hold;prev=0;schedule()},left);
  }else prev=0;
 }
 function viewport(){
  const r=stage.getBoundingClientRect(),f=foot.getBoundingClientRect();
  onScreen=r.bottom>-.17*r.width&&r.top<innerHeight+.17*r.width;
  const retreat=clamp((-r.top-.04*r.width)/(.51*r.width));
- exit=paused?0:retreat;
+ exit=reduced.matches?0:retreat;
  const visible=f.top<innerHeight-f.width*.15&&f.bottom>0;
  if(visible&&!atFoot){wave=0;lastWave=-1}
  atFoot=visible;
@@ -501,17 +498,14 @@ function resize(){
  }
  viewport();refresh();
 }
-function setPaused(v){
- paused=v;
- if(reduced.matches&&v){index=target;queued=null;fast=false;change('hold');wave=4.25}
- prev=0;label();viewport();refresh();
-}
-pause.onclick=()=>setPaused(!paused);
 new MutationObserver(()=>{
  dark=root.dataset.theme==='dark';
  refresh();
 }).observe(root,{attributes:true,attributeFilter:['data-theme']});
-reduced.onchange=()=>setPaused(reduced.matches);
+reduced.onchange=()=>{
+ if(reduced.matches){index=target;queued=null;fast=false;change('hold');wave=4.25}
+ prev=0;viewport();refresh();
+};
 stage.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0)return;
  dragged=false;
@@ -527,7 +521,7 @@ stage.onpointermove=e=>{
   dragged=true;
   tx=grip.x+dx/b.width*178;
   ty=grip.y-dy/b.width*145;
- }else if(!paused&&e.pointerType!=='touch'){
+ }else if(!reduced.matches&&e.pointerType!=='touch'){
   tx=13*((e.clientX-b.left)/b.width-.5);
   ty=-10*((e.clientY-b.top)/b.height-.5);
   attract=.57;
@@ -551,7 +545,7 @@ stage.onkeydown=e=>{
  }
 };
 foot.onclick=()=>{
- if(paused){wave=wave===4.25?2.52:4.25}
+ if(reduced.matches){wave=wave===4.25?2.52:4.25}
  else wave=1.75;
  refresh();
 };
