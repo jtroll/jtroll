@@ -31,7 +31,7 @@ ul { list-style: none; }
 
 /* ===== Hero ===== */
 .hero { padding: 64px 0 96px; overflow-x: clip; }
-.hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 80px; align-items: start; }
+.hero-grid { display: grid; align-items: start; }
 @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; gap: 48px; } }
 
 .eyebrow {
@@ -111,11 +111,17 @@ ul { list-style: none; }
 #contact .contact { display: flex; align-items: center; gap: 44px; }
 .contact-copy { flex: 1; }
 #wire-wave {
-  flex: none; width: clamp(138px, 15vw, 190px); margin-inline: min(9vw, 132px);
+  flex: none; width: clamp(138px, 15vw, 190px);
   background: var(--paper);
 }
 [data-theme="dark"] #wire-wave { background: var(--paper-2); }
 @media (min-width: 961px) {
+  /* Both discs share the center of the same right-hand column. */
+  .hero-grid, #contact .wrap {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    column-gap: 80px;
+  }
+
   /* Align the discs to the visible letters, allowing for the headings' top spacing. */
   .wire-hero {
     align-self: start;
@@ -123,17 +129,13 @@ ul { list-style: none; }
   }
 
   /* Keep the divider full width and let the wave span the title and copy. */
-  #contact .wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 44px;
-    align-items: start;
-  }
+  #contact .wrap { display: grid; align-items: start; }
   #contact .section-head { grid-area: 1 / 1 / 2 / -1; }
   #contact .contact { display: contents; }
   #contact .contact-copy { grid-area: 2 / 1; }
   #wire-wave {
     grid-area: 1 / 2 / 3 / 3;
+    justify-self: center;
     margin-top: calc(25px + min(.75vw, 8px));
   }
 }
