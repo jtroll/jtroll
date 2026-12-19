@@ -42,3 +42,11 @@ Run `python3 houseconcept/_publish.py /path/to/export` from the repository. It c
 - Use `--check` for a read-only comparison. A different file at an existing URL requires a fresh build ID.
 
 Publish only the verified `houseconcept/manifest.json` to `main` for a model update. Check the build ID at `https://www.jtroll.com/houseconcept/manifest.json` after Pages deploys. Keep the preceding build in Vercel for rollback. To roll back, restore its verified manifest from Git and publish that file.
+
+## Reader features
+
+The Writing section and every local essay share the signup component. RSS at `/feed.xml` is always available. The email form appears only when the reader service reports a configured sender. The reader service is hosted separately at https://jt-essay-readers.jtroll2165.chatgpt.site with its own source and private database. Configure a domain-restricted sending key as secret `RESEND_API_KEY` and a verified address as `FROM_EMAIL` there. Never put secrets, recipient addresses or confirmation links in this repository.
+
+On a Pages build and on a recurring schedule, “Deliver new essays” asks the service to check the deployed `/essays.json`. The service reads only the production feed. A new URL queues the full article for confirmed readers. Editing an existing essay does not send a second copy. Keep permalinks stable. Do not publish drafts or staging copies in Writing. The queue sends up to 15 messages per run with a shared daily limit of 100 including signup attempts. Check the GitHub Actions run, the service's outbox and Resend delivery status if delivery stalls. Check the provider receipt before retrying a job in review.
+
+Likes and anonymous public highlights use a random per-essay browser key. The highlights panel filters your passages and those from other readers. Sharing a selected passage alone creates a link without saving it publicly. If the text at that location changes, the reader sees a notice instead of the wrong quote.

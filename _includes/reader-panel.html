@@ -1,0 +1,17 @@
+<dialog id="passages" aria-labelledby="passage-title">
+  <div class="passage-head">
+    <h2 id="passage-title">Highlights<span>.</span></h2>
+    <button type="button" aria-label="Close highlights" data-close>×</button>
+  </div>
+  <div class="passage-filters">
+    <button type="button" data-group="mine" aria-pressed="true">Yours</button>
+    <button type="button" data-group="others" aria-pressed="false">Other readers</button>
+  </div>
+  <div class="passage-list"></div>
+</dialog>
+<div class="selection-actions" role="group" aria-label="Passage actions" hidden>
+  <button type="button" data-mark>Highlight publicly</button>
+  <button type="button" data-send>Share ↗</button>
+</div>
+<div class="reader-toast" role="status" aria-live="polite"></div>
+<script defer src="/assets/reader-tools.js"></script>

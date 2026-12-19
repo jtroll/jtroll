@@ -1,0 +1,16 @@
+<aside class="essay-signup article-column" id="subscribe" aria-label="Subscribe to essays" data-service="https://jt-essay-readers.jtroll2165.chatgpt.site">
+  <div class="signup-copy">
+    <h2>Get the next essay<span>.</span></h2>
+    <p data-intro hidden>I’ll email you when I publish something new. <a href="/feed.xml">Or use RSS ↗</a></p>
+    <p data-rss>Follow along in your favorite feed reader.</p>
+  </div>
+  <a class="rss-action" data-rss href="/feed.xml">Subscribe via RSS ↗</a>
+  <form hidden data-signup method="post">
+    <label class="reader-sr" for="essay-email">Email address</label>
+    <input type="email" id="essay-email" required name="email" autocomplete="email" placeholder="Your email address" maxlength="254"/>
+    <input type="text" name="website" tabindex="-1" autocomplete="off" hidden/>
+    <button type="submit">Subscribe</button>
+  </form>
+  <p class="signup-status" role="status"></p>
+</aside>
+<script defer src="/assets/essay-signup.js"></script>

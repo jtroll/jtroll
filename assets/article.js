@@ -8,14 +8,14 @@
   var defaultLabel = label ? label.textContent : '';
 
   btn.addEventListener('click', async function() {
-    var url = window.location.href;
+    var url = window.location.origin + window.location.pathname;
     var title = document.title;
 
     if (navigator.share) {
       try {
         await navigator.share({ title: title, url: url });
         return;
-      } catch (e) { /* user cancelled or share failed — fall back to copy */ }
+      } catch (e) { if (e.name === 'AbortError') return; }
     }
 
     try {
