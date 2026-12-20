@@ -15,8 +15,8 @@ stylesheet: /assets/home.css?v=wire-1
 
 <link rel="stylesheet" href="/assets/writing-card.css"/>
 <style>
-/* A quiet disclosure surface, with a shared reading depth for the carousel. */
-.work-carousel { --disclosure-time:540ms; --disclosure-ease:cubic-bezier(.22,1,.36,1); }
+/* The caption's lower edge is a moving mask, not a separate divider. */
+.work-carousel { --disclosure-time:580ms; --disclosure-ease:cubic-bezier(.22,1,.36,1); --caption-peek:22px; --caption-fade:12px; }
 .work-slide .card-body { font-size:14px; line-height:1.6; max-width:62ch; }
 .work-slide .card-body p { font:inherit; color:inherit; margin:0; width:100%; max-width:none; text-wrap:pretty; }
 .work-slide.is-open .card-text { cursor:pointer; }
@@ -24,57 +24,57 @@ stylesheet: /assets/home.css?v=wire-1
   display:grid; grid-template-rows:0fr;
   transition:grid-template-rows var(--disclosure-time) var(--disclosure-ease);
 }
-.context-panel-inner { min-height:0; overflow:hidden; }
-.context-copy { padding-top:10px; opacity:0; transform:translateY(-5px);
-  transition:opacity 210ms ease,transform 420ms cubic-bezier(.22,1,.36,1); }
+.context-panel-inner {
+  min-height:var(--caption-peek); overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - var(--caption-fade)),transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - var(--caption-fade)),transparent 100%);
+}
+.context-copy { padding-top:10px; padding-bottom:var(--caption-fade); }
 .work-slide .card-body .context-copy p + p { margin-top:10px; }
 .is-context .context-panel { grid-template-rows:1fr; }
-.is-context .context-copy { opacity:1; transform:translateY(0); transition:opacity 350ms ease 65ms,transform 480ms cubic-bezier(.22,1,.36,1); }
 .context-toggle {
-  display:flex; align-items:center; justify-content:center; gap:12px; width:100%;
-  min-height:38px; margin:5px 0 0; padding:0; border:0; background:none;
+  display:flex; align-items:center; justify-content:center; width:100%;
+  min-height:38px; margin:0; padding:0; border:0; background:none;
   color:var(--ink-3); cursor:pointer; visibility:hidden; pointer-events:none;
-  transition:color 220ms ease;
 }
 .work-slide.is-open .context-toggle { visibility:visible; pointer-events:auto; }
-.context-toggle::before,.context-toggle::after {
-  content:""; flex:1; height:1px; background:var(--rule);
-  transition:background 220ms ease;
+.context-toggle svg {
+  width:16px; height:16px; flex:none; opacity:1;
+  transform:translateY(0) rotate(0deg);
+  transition:opacity 260ms ease,transform var(--disclosure-time) var(--disclosure-ease);
 }
+.is-context .context-toggle svg { transform:translateY(0) rotate(180deg); }
 @media (hover:hover) and (pointer:fine) {
-  .work-slide.is-open .card-text:hover .context-toggle { color:var(--ink); }
-  .work-slide.is-open .card-text:hover .context-toggle::before,
-  .work-slide.is-open .card-text:hover .context-toggle::after { background:color-mix(in srgb,var(--ink) 30%,transparent); }
+  .context-toggle svg { opacity:0; transform:translateY(-5px) rotate(0deg); }
+  .is-context .context-toggle svg { opacity:0; transform:translateY(5px) rotate(180deg); }
+  .work-slide.is-open .card-text:hover .context-toggle svg,
+  .context-toggle:focus-visible svg { opacity:1; transform:translateY(0) rotate(0deg); }
+  .work-slide.is-open.is-context .card-text:hover .context-toggle svg,
+  .is-context .context-toggle:focus-visible svg { opacity:1; transform:translateY(0) rotate(180deg); }
+  .context-toggle:hover,.context-toggle:focus-visible { color:var(--ink); }
 }
-.context-toggle:focus-visible { color:var(--ink); }
-.context-toggle svg { width:14px; height:14px; flex:none; transition:transform var(--disclosure-time) var(--disclosure-ease); }
-.is-context .context-toggle svg { transform:rotate(180deg); }
-.context-toggle:focus-visible { outline:2px solid var(--red-deep); outline-offset:2px; border-radius:2px; }
+.context-toggle:focus-visible { outline:2px solid var(--red-deep); outline-offset:2px; border-radius:2px; color:var(--ink); }
 .work-viewport { transition:height var(--disclosure-time) var(--disclosure-ease); }
 .work-carousel.no-anim .work-viewport { transition:none; }
 @media(max-width:720px) {
-  .work-carousel { --disclosure-time:440ms; }
+  .work-carousel { --disclosure-time:460ms; --caption-peek:23px; --caption-fade:12px; }
   .work-slide .card-text { margin-top:15px; -webkit-tap-highlight-color:transparent; }
   .work-slide .card-kicker { flex-wrap:wrap; gap:4px 10px; margin-bottom:9px; }
   .work-slide .card-role { white-space:normal; line-height:1.35; }
   .work-slide .card-body { font-size:15px; line-height:1.55; }
   .work-slide .card-body p { text-wrap:wrap; }
-  .context-copy { padding-top:10px; transition:opacity 170ms ease,transform 300ms var(--disclosure-ease); }
-  .is-context .context-copy { transition:opacity 260ms ease 40ms,transform 360ms var(--disclosure-ease); }
-  .context-toggle { min-height:48px; margin-top:4px; }
-  .context-toggle svg { width:16px; height:16px; }
-  .context-toggle::before,.context-toggle::after { background:color-mix(in srgb,var(--ink) 18%,transparent); }
+  .context-toggle { min-height:48px; }
+  .context-toggle svg { opacity:1; transform:rotate(0deg); }
+  .is-context .context-toggle svg { opacity:1; transform:rotate(180deg); }
   .work-slide.is-open .card-text:active .context-toggle { color:var(--ink); }
-  /* The mobile page follows the active caption; no blank space from a longer
-     neighboring caption is reserved below a short project. */
 }
 @media(prefers-reduced-motion:reduce) {
- .context-panel,.context-copy,.context-toggle,.context-toggle svg,.work-viewport { transition:none!important; }
+ .context-panel,.context-toggle svg,.work-viewport { transition:none!important; }
 }
 .preview-note { padding-top:20px;padding-bottom:12px;font:400 10px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3); }
 .preview-note a { border-bottom:1px solid currentColor; }
 </style>
-<div class="wrap preview-note">Design preview · Touch-refined captions <a href="/">Back to live site</a></div>
+<div class="wrap preview-note">Design preview · Gradient reveal <a href="/">Back to live site</a></div>
 <!-- ============ STICKY NAV ============ -->
 <nav class="stickynav" id="stickynav" aria-label="Section navigation">
   <a href="#writing" data-nav="writing">Writing</a>
@@ -520,7 +520,8 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   // page and the disclosure move with the same easing in both directions.
   function fitHeight() {
     var s = slides[index], panel = s.querySelector('.context-panel');
-    var target = s.offsetHeight - panel.offsetHeight + (readingExpanded ? s.querySelector('.context-copy').offsetHeight : 0);
+    var peek = parseFloat(getComputedStyle(panel.firstElementChild).minHeight) || 22;
+    var target = s.offsetHeight - panel.offsetHeight + (readingExpanded ? s.querySelector('.context-copy').offsetHeight : peek);
     viewport.style.height = (m.mobile ? target + 16 : Math.max(baseHeight, target + 16)) + 'px';
   }
   function syncContext(i) {
@@ -694,7 +695,11 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
       bodies[i].style.width = m.exp + 'px';
     }
     var h = 0;
-    for (var i = 0; i < N; i++) h = Math.max(h, slides[i].offsetHeight - slides[i].querySelector('.context-panel').offsetHeight);
+    for (var i = 0; i < N; i++) {
+      var panel = slides[i].querySelector('.context-panel');
+      var peek = parseFloat(getComputedStyle(panel.firstElementChild).minHeight) || 22;
+      h = Math.max(h, slides[i].offsetHeight - panel.offsetHeight + peek);
+    }
     baseHeight = h + 16;
     fitHeight();
   }
@@ -1171,7 +1176,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   var frame=document.createElement('iframe');
   frame.title='Phone-width preview';
   frame.style.cssText='border:0;border-radius:16px;flex:none;width:'+width+'px;height:min(844px,calc(100vh - 24px));background:#fff;box-shadow:0 8px 55px #0003';
-  frame.src=location.pathname+'?v=touch#work';
+  frame.src=location.pathname+'?v=gradient#work';
   shell.appendChild(frame);
   document.body.appendChild(shell);
   Array.prototype.forEach.call(document.body.children,function(el){if(el!==shell)el.inert=true;});
