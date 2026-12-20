@@ -72,6 +72,39 @@ stylesheet: /assets/home.css?v=wire-1
 @media(prefers-reduced-motion:reduce) {
  .context-panel,.context-copy,.context-toggle svg,.work-viewport { transition:none!important; }
 }
+/* Reveal the incoming caption with a traveling, feathered edge. Keep the
+   inactive descriptions at their reading width while they fade away. */
+.work-carousel { --caption-arrival:780ms; --caption-arrival-delay:65ms; }
+.work-slide:not(.is-open) .card-body { pointer-events:none; transition:opacity 120ms ease-out; }
+.work-slide.is-open .card-body { transition:opacity 120ms ease-out; }
+@keyframes work-caption-arrival {
+  from { -webkit-mask-position:0 100%; mask-position:0 100%; }
+  to   { -webkit-mask-position:0 0%;   mask-position:0 0%; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  @media(min-width:721px) {
+    .work-slide.is-open.is-caption-entering .card-body {
+      -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(50% - 24px),transparent calc(50% + 24px),transparent 100%);
+      mask-image:linear-gradient(to bottom,#000 0,#000 calc(50% - 24px),transparent calc(50% + 24px),transparent 100%);
+      -webkit-mask-size:100% calc(200% + 48px); mask-size:100% calc(200% + 48px);
+      -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+      animation:work-caption-arrival var(--caption-arrival) cubic-bezier(.22,.75,.26,1) var(--caption-arrival-delay) both;
+      transition:none;
+    }
+  }
+  @media(max-width:720px) {
+    .work-carousel { --caption-arrival:660ms; --caption-arrival-delay:45ms; }
+    .work-slide.is-open.is-caption-entering .card-text {
+      -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(50% - 24px),transparent calc(50% + 24px),transparent 100%);
+      mask-image:linear-gradient(to bottom,#000 0,#000 calc(50% - 24px),transparent calc(50% + 24px),transparent 100%);
+      -webkit-mask-size:100% calc(200% + 48px); mask-size:100% calc(200% + 48px);
+      -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+      animation:work-caption-arrival var(--caption-arrival) cubic-bezier(.22,.75,.26,1) var(--caption-arrival-delay) both;
+      transition:none;
+    }
+    .work-slide.is-open.is-caption-entering .card-body { transition:none; }
+  }
+}
 /* The forward control becomes a quiet return-to-start only at the end. */
 #work-next { position:relative; }
 #work-next svg { position:absolute; inset:0; margin:auto; transition:opacity 200ms ease,transform 300ms cubic-bezier(.22,1,.36,1); }
@@ -88,7 +121,7 @@ stylesheet: /assets/home.css?v=wire-1
 .preview-note { padding-top:20px;padding-bottom:12px;font:400 10px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3); }
 .preview-note a { border-bottom:1px solid currentColor; }
 </style>
-<div class="wrap preview-note">Design preview · Original copy <a href="/">Back to live site</a></div>
+<div class="wrap preview-note">Design preview · Caption arrival <a href="/">Back to live site</a></div>
 <!-- ============ STICKY NAV ============ -->
 <nav class="stickynav" id="stickynav" aria-label="Section navigation">
   <a href="#writing" data-nav="writing">Writing</a>
@@ -563,6 +596,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
     btn.tabIndex = i === index ? 0 : -1;
   }
   function setReadingDepth(open) {
+    slides[index].classList.remove('is-caption-entering');
     readingExpanded = open;
     for (var i = 0; i < N; i++) syncContext(i);
     fitHeight();
@@ -770,17 +804,26 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   });
 
   var renderedIndex;
+  track.addEventListener('animationend', function(e) {
+    if (e.animationName === 'work-caption-arrival') {
+      var slide = e.target.closest('.work-slide');
+      if (slide) slide.classList.remove('is-caption-entering');
+    }
+  });
   function render() {
     if (index !== renderedIndex) {
+      var arriving = renderedIndex !== undefined && !reduceMotion.matches && !carousel.classList.contains('no-anim');
+      slides.forEach(function(slide) { slide.classList.remove('is-caption-entering'); });
+      if (arriving) slides[index].classList.add('is-caption-entering');
       renderedIndex = index;
       applyWorkArtwork(slides[index].querySelector('.card-art'));
     }
     for (var i = 0; i < N; i++) {
       slides[i].style.width = widthFor(i) + 'px';
-      // Title/body wrap widths snap straight to the target (no transition),
-      // so the one possible rewrap happens the instant motion starts.
+      // Titles follow the target width. Descriptions keep their final reading
+      // width even while inactive, so outgoing text never rewraps as it fades.
       titles[i].style.width = widthFor(i) + 'px';
-      bodies[i].style.width = widthFor(i) + 'px';
+      bodies[i].style.width = m.exp + 'px';
       slides[i].classList.toggle('is-open', i === index);
       syncContext(i);
     }
@@ -1214,7 +1257,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   var frame=document.createElement('iframe');
   frame.title='Phone-width preview';
   frame.style.cssText='border:0;border-radius:16px;flex:none;width:'+width+'px;height:min(844px,calc(100vh - 24px));background:#fff;box-shadow:0 8px 55px #0003';
-  frame.src=location.pathname+'?v=original-copy#work';
+  frame.src=location.pathname+'?v=caption-arrival#work';
   shell.appendChild(frame);
   document.body.appendChild(shell);
   Array.prototype.forEach.call(document.body.children,function(el){if(el!==shell)el.inert=true;});
