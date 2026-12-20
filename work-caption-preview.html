@@ -43,8 +43,14 @@ stylesheet: /assets/home.css?v=wire-1
   transition:transform 280ms var(--disclosure-ease);
 }
 .is-context .context-toggle svg { transform:rotate(180deg); }
-.context-toggle:hover,.context-toggle:focus-visible {
+.context-toggle:focus-visible,
+.work-slide.is-open .card-text:active .context-toggle {
   color:var(--ink); background:var(--paper-2); border-color:var(--rule); transform:translateY(-1px);
+}
+@media (hover:hover) and (pointer:fine) {
+  .work-slide.is-open .card-text:hover .context-toggle {
+    color:var(--ink); background:var(--paper-2); border-color:var(--rule); transform:translateY(-1px);
+  }
 }
 .context-toggle:focus-visible { outline:2px solid var(--red-deep); outline-offset:2px; }
 .work-viewport { transition:height var(--disclosure-time) var(--disclosure-ease); }
@@ -56,7 +62,6 @@ stylesheet: /assets/home.css?v=wire-1
   .work-slide .card-body { font-size:15px; line-height:1.55; }
   .work-slide .card-body p { text-wrap:wrap; }
   .context-toggle { width:48px; height:48px; margin-left:-16px; }
-  .work-slide.is-open .card-text:active .context-toggle { color:var(--ink); }
 }
 @media(prefers-reduced-motion:reduce) {
  .context-panel,.context-toggle,.context-toggle svg,.work-viewport { transition:none!important; }
@@ -110,7 +115,7 @@ stylesheet: /assets/home.css?v=wire-1
 .preview-note { padding-top:20px;padding-bottom:12px;font:400 10px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3); }
 .preview-note a { border-bottom:1px solid currentColor; }
 </style>
-<div class="wrap preview-note">Design preview · Simple disclosure <a href="/">Back to live site</a></div>
+<div class="wrap preview-note">Design preview · Unified caption target <a href="/">Back to live site</a></div>
 <!-- ============ STICKY NAV ============ -->
 <nav class="stickynav" id="stickynav" aria-label="Section navigation">
   <a href="#writing" data-nav="writing">Writing</a>
@@ -1244,7 +1249,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   var frame=document.createElement('iframe');
   frame.title='Phone-width preview';
   frame.style.cssText='border:0;border-radius:16px;flex:none;width:'+width+'px;height:min(844px,calc(100vh - 24px));background:#fff;box-shadow:0 8px 55px #0003';
-  frame.src=location.pathname+'?v=simple-disclosure#work';
+  frame.src=location.pathname+'?v=unified-caption-target#work';
   shell.appendChild(frame);
   document.body.appendChild(shell);
   Array.prototype.forEach.call(document.body.children,function(el){if(el!==shell)el.inert=true;});
