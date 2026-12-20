@@ -31,7 +31,7 @@ stylesheet: /assets/home.css?v=wire-1
 .is-context .context-panel { grid-template-rows:1fr; opacity:1; }
 .context-toggle {
   appearance:none; display:inline-flex; align-items:center; justify-content:center;
-  width:44px; height:44px; margin:4px 0 0 -14px; padding:0;
+  width:44px; height:44px; margin:4px 0 0 0; padding:0;
   border:1px solid transparent; border-radius:999px; background:transparent;
   color:var(--ink-3); cursor:pointer; visibility:hidden; pointer-events:none;
   transition:color 180ms ease,background-color 180ms ease,border-color 180ms ease,transform 180ms ease;
@@ -61,7 +61,7 @@ stylesheet: /assets/home.css?v=wire-1
   .work-slide .card-role { white-space:normal; line-height:1.35; }
   .work-slide .card-body { font-size:15px; line-height:1.55; }
   .work-slide .card-body p { text-wrap:wrap; }
-  .context-toggle { width:48px; height:48px; margin-left:-16px; }
+  .context-toggle { width:48px; height:48px; }
 }
 @media(prefers-reduced-motion:reduce) {
  .context-panel,.context-toggle,.context-toggle svg,.work-viewport { transition:none!important; }
@@ -115,7 +115,7 @@ stylesheet: /assets/home.css?v=wire-1
 .preview-note { padding-top:20px;padding-bottom:12px;font:400 10px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3); }
 .preview-note a { border-bottom:1px solid currentColor; }
 </style>
-<div class="wrap preview-note">Design preview · Unified caption target <a href="/">Back to live site</a></div>
+<div class="wrap preview-note">Design preview · Aligned disclosure <a href="/">Back to live site</a></div>
 <!-- ============ STICKY NAV ============ -->
 <nav class="stickynav" id="stickynav" aria-label="Section navigation">
   <a href="#writing" data-nav="writing">Writing</a>
@@ -1249,7 +1249,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   var frame=document.createElement('iframe');
   frame.title='Phone-width preview';
   frame.style.cssText='border:0;border-radius:16px;flex:none;width:'+width+'px;height:min(844px,calc(100vh - 24px));background:#fff;box-shadow:0 8px 55px #0003';
-  frame.src=location.pathname+'?v=unified-caption-target#work';
+  frame.src=location.pathname+'?v=aligned-disclosure#work';
   shell.appendChild(frame);
   document.body.appendChild(shell);
   Array.prototype.forEach.call(document.body.children,function(el){if(el!==shell)el.inert=true;});
