@@ -16,7 +16,7 @@ stylesheet: /assets/home.css?v=wire-1
 <link rel="stylesheet" href="/assets/writing-card.css"/>
 <style>
 /* The caption's lower edge is a moving mask, not a separate divider. */
-.work-carousel { --disclosure-time:580ms; --disclosure-ease:cubic-bezier(.22,1,.36,1); --caption-peek:22px; --caption-fade:12px; }
+.work-carousel { --disclosure-time:580ms; --disclosure-ease:cubic-bezier(.22,1,.36,1); --caption-peek:46px; --caption-fade:36px; }
 .work-slide .card-body { font-size:14px; line-height:1.6; max-width:62ch; }
 .work-slide .card-body p { font:inherit; color:inherit; margin:0; width:100%; max-width:none; text-wrap:pretty; }
 .work-slide.is-open .card-text { cursor:pointer; }
@@ -26,10 +26,10 @@ stylesheet: /assets/home.css?v=wire-1
 }
 .context-panel-inner {
   min-height:var(--caption-peek); overflow:hidden;
-  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - var(--caption-fade)),transparent 100%);
-  mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - var(--caption-fade)),transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - var(--caption-fade)),rgba(0,0,0,.90) calc(100% - 29px),rgba(0,0,0,.48) calc(100% - 19px),rgba(0,0,0,.12) calc(100% - 8px),transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - var(--caption-fade)),rgba(0,0,0,.90) calc(100% - 29px),rgba(0,0,0,.48) calc(100% - 19px),rgba(0,0,0,.12) calc(100% - 8px),transparent 100%);
 }
-.context-copy { padding-top:10px; padding-bottom:var(--caption-fade); }
+.context-copy { padding-top:10px; padding-bottom:30px; }
 .work-slide .card-body .context-copy p + p { margin-top:10px; }
 .is-context .context-panel { grid-template-rows:1fr; }
 .context-toggle {
@@ -57,7 +57,7 @@ stylesheet: /assets/home.css?v=wire-1
 .work-viewport { transition:height var(--disclosure-time) var(--disclosure-ease); }
 .work-carousel.no-anim .work-viewport { transition:none; }
 @media(max-width:720px) {
-  .work-carousel { --disclosure-time:460ms; --caption-peek:23px; --caption-fade:12px; }
+  .work-carousel { --disclosure-time:460ms; --caption-peek:47px; --caption-fade:36px; }
   .work-slide .card-text { margin-top:15px; -webkit-tap-highlight-color:transparent; }
   .work-slide .card-kicker { flex-wrap:wrap; gap:4px 10px; margin-bottom:9px; }
   .work-slide .card-role { white-space:normal; line-height:1.35; }
@@ -74,7 +74,7 @@ stylesheet: /assets/home.css?v=wire-1
 .preview-note { padding-top:20px;padding-bottom:12px;font:400 10px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3); }
 .preview-note a { border-bottom:1px solid currentColor; }
 </style>
-<div class="wrap preview-note">Design preview · Gradient reveal <a href="/">Back to live site</a></div>
+<div class="wrap preview-note">Design preview · Soft gradient reveal <a href="/">Back to live site</a></div>
 <!-- ============ STICKY NAV ============ -->
 <nav class="stickynav" id="stickynav" aria-label="Section navigation">
   <a href="#writing" data-nav="writing">Writing</a>
@@ -520,7 +520,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   // page and the disclosure move with the same easing in both directions.
   function fitHeight() {
     var s = slides[index], panel = s.querySelector('.context-panel');
-    var peek = parseFloat(getComputedStyle(panel.firstElementChild).minHeight) || 22;
+    var peek = parseFloat(getComputedStyle(panel.firstElementChild).minHeight) || 46;
     var target = s.offsetHeight - panel.offsetHeight + (readingExpanded ? s.querySelector('.context-copy').offsetHeight : peek);
     viewport.style.height = (m.mobile ? target + 16 : Math.max(baseHeight, target + 16)) + 'px';
   }
@@ -697,7 +697,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
     var h = 0;
     for (var i = 0; i < N; i++) {
       var panel = slides[i].querySelector('.context-panel');
-      var peek = parseFloat(getComputedStyle(panel.firstElementChild).minHeight) || 22;
+      var peek = parseFloat(getComputedStyle(panel.firstElementChild).minHeight) || 46;
       h = Math.max(h, slides[i].offsetHeight - panel.offsetHeight + peek);
     }
     baseHeight = h + 16;
@@ -1176,7 +1176,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   var frame=document.createElement('iframe');
   frame.title='Phone-width preview';
   frame.style.cssText='border:0;border-radius:16px;flex:none;width:'+width+'px;height:min(844px,calc(100vh - 24px));background:#fff;box-shadow:0 8px 55px #0003';
-  frame.src=location.pathname+'?v=gradient#work';
+  frame.src=location.pathname+'?v=soft-peek#work';
   shell.appendChild(frame);
   document.body.appendChild(shell);
   Array.prototype.forEach.call(document.body.children,function(el){if(el!==shell)el.inert=true;});
