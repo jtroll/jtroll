@@ -8,7 +8,11 @@ permalink: /essays.json
 {% for essay in essays -%}
 {% if essay.published_on and essay.robots != 'noindex' and essay.published != false -%}
 {% capture body %}{% include essay-content.html essay=essay %}{% endcapture -%}
-{{ comma }}{"path":{{ essay.url | jsonify }},"title":{{ essay.title | jsonify }},"html":{{ body | jsonify }}}
+{% comment %}Match article-body textContent, including the whitespace around content.{% endcomment -%}
+{% capture reader_text %}
+        {{ essay.content }}
+      {% endcapture -%}
+{{ comma }}{"readerText":{{ reader_text | strip_html | jsonify }},"path":{{ essay.url | jsonify }},"title":{{ essay.title | jsonify }},"html":{{ body | jsonify }}}
 {% assign comma = ',' -%}
 {% endif -%}
 {% endfor -%}
