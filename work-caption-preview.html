@@ -88,7 +88,7 @@ stylesheet: /assets/home.css?v=wire-1
 .preview-note { padding-top:20px;padding-bottom:12px;font:400 10px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3); }
 .preview-note a { border-bottom:1px solid currentColor; }
 </style>
-<div class="wrap preview-note">Design preview · Quiet peek + return <a href="/">Back to live site</a></div>
+<div class="wrap preview-note">Design preview · Original copy <a href="/">Back to live site</a></div>
 <!-- ============ STICKY NAV ============ -->
 <nav class="stickynav" id="stickynav" aria-label="Section navigation">
   <a href="#writing" data-nav="writing">Writing</a>
@@ -458,8 +458,20 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   ];
 
 
-  // Additional paragraphs lightly edited from the original expanded About copy.
-  var projectContext = [["I've long felt that long-running agents are among the highest-potential parts of frontier AI. AI's agentic ability to set upon tasks with trustable, auditable autonomy is an exciting part of enabling people to get work done; and I'm excited to be a part of this global conversation around how this technology fits into our lives. Few companies are as empowered to guide this dialog as ethically, as responsibly and as powerfully as Google."],["I joined SoFi because it's uniquely positioned to give people groundbreaking access to the right information & products to help them in their personal finance journey. In a world with increasing divides between the haves and have-nots, I've found meaning in giving everyday people power at their fingertips previously only available to the wealthy."],["The scaling plan was slated for the following year, and our remit extended to all exterior vehicle user experiences as well."],["These were the final 2.5 years of my decade at Meta, and the work affected around 2,000 cross-functional employees. The products we built spanned hardware and software in augmented reality and wearables, culminating in products both launched and still in development."],["This was part of a broader 0–1 effort to explore new ways to build meaningful communities around shared experiences."],["The work had a lasting impact on the ways Facebook communities interact today."],["At its heart, the work was about helping people spend more time with close friends and family in the real world. The pandemic then hit… and killed global local discovery intent for the next three years. Those were interesting times."],["These were some of the industry's first mature social content moderation and help products."],["I was one of two designers to create that Android system, which also included a new approach to app navigation. (Remember sticker comments? You can blame me for those.)"],["It started as a passion project after the 2016 US election. Somehow both Oprah and Glenn Beck love us."],["The two startups were B4UGO and Happiness Engines. I've also acted as an advisor and strategist for startups and tinkered on countless side projects."]];
+  // Continuations drawn from the original expanded About, with only overlap trimmed.
+  var projectContext = [
+    ["Long-running agents are part of what I’ve felt are the highest-potential parts of frontier AI. AI's agentic ability to set upon tasks with trustable, auditable autonomy is an exciting part of enabling people to get work done; and I'm excited to be a part of this global conversation around how this technology fits into our lives. Few companies are as empowered to guide this dialog as ethically, as responsibly and as powerfully as Google."],
+    ["I joined SoFi because it’s a company uniquely positioned to create a powerful AI-in-product experience that creates groundbreaking access to the right information & products to help you in your personal finance journey. In a world with increasing divides between the haves and have-nots, I’ve found meaning in giving everyday people power at their fingertips previously only available to the wealthy."],
+    ["I joined with the goal of helping scale to 13 new cities in the next year, supporting all interior and exterior vehicle user experiences and our full phone app experiences."],
+    ["My decade at Meta was my longest chapter. I concluded with these 2.5 years — work that affected around 2,000 cross-functional employees. Together we pushed the boundaries of novel input technology."],
+    ["This was one of multiple “0–1” product teams I supported within Facebook App’s Community Incubator group. During this time I was also a product lead for Meta’s company-wide design education initiatives."],
+    ["The work in Facebook App’s Community Incubator group had a lasting impact on the ways Facebook communities interact today."],
+    ["We were helping people spend more time with close friends and family in the real world. This was just before the pandemic hit… and killed global local discovery intent for the next three years. Those were interesting times."],
+    ["We were building some of the industry’s first mature social content moderation and help products."],
+    ["I was one of two designers to create Facebook’s first Android design & navigation system in service of better emerging-market support. (I was the first to ship rich comments like stickers. Remember those?)"],
+    ["This was a passion project after the 2016 US election to facilitate understanding across the political divide. Somehow both Oprah and Glenn Beck love us."],
+    ["The two startups were B4UGO and Happiness Engines. I’ve also acted as an advisor and strategist for startups, tinkered on countless side projects, and worked alongside great folks at IDEO for some years."]
+  ];
 
   var carousel = document.getElementById('work-carousel');
   var viewport = document.getElementById('work-viewport');
@@ -1202,7 +1214,7 @@ document.querySelectorAll('[data-about-toggle]').forEach(function(btn) {
   var frame=document.createElement('iframe');
   frame.title='Phone-width preview';
   frame.style.cssText='border:0;border-radius:16px;flex:none;width:'+width+'px;height:min(844px,calc(100vh - 24px));background:#fff;box-shadow:0 8px 55px #0003';
-  frame.src=location.pathname+'?v=quiet-peek#work';
+  frame.src=location.pathname+'?v=original-copy#work';
   shell.appendChild(frame);
   document.body.appendChild(shell);
   Array.prototype.forEach.call(document.body.children,function(el){if(el!==shell)el.inert=true;});
