@@ -92,11 +92,8 @@
   const visibility = { mine: true, others: false };
   let key, timer, busy = false, selected = '', shared = '', records = [], online = false, requestID = 0;
   try {
-    key = localStorage.getItem(storageKey);
-    if (!key) {
-      key = Array.from(crypto.getRandomValues(new Uint8Array(32)), x => x.toString(16).padStart(2,'0')).join('');
-      localStorage.setItem(storageKey, key);
-    }
+    const savedKey=localStorage.getItem(storageKey);
+    key=/^[0-9a-f]{64}$/.test(savedKey) ? savedKey : '';
     for (const group in visibility) {
       const saved = localStorage.getItem('jt.show.' + group);
       if (saved !== null) visibility[group] = saved === 'true';
@@ -287,13 +284,28 @@
     try { localStorage.setItem('jt.show.'+group,String(on)); } catch {}
   }
   async function request(update={}) {
-    if (!key) throw Error('Allow browser storage to save likes and highlights.');
+    // Keep passive visits out of persistent storage. Reuse existing ownership
+    // keys, including ones written by another open tab, on the first save.
+    if (update.mark && !key) {
+      try {
+        const prior=localStorage.getItem(storageKey);
+        const id=/^[0-9a-f]{64}$/.test(prior) ? prior :
+          Array.from(crypto.getRandomValues(new Uint8Array(32)), x=>x.toString(16).padStart(2,'0')).join('');
+        localStorage.setItem(storageKey,id);
+        key=id;
+      } catch { throw Error('Allow browser storage to save likes and highlights.'); }
+    }
     const seq=++requestID;
     const response=await fetch(endpoint,{
       method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({path,key,...update}),signal:AbortSignal.timeout(14000)
+      body:JSON.stringify({path,key:key||undefined,...update}),signal:AbortSignal.timeout(14000)
     });
-    if (!response.ok) throw Error('Please try again in a moment.');
+    if (!response.ok) {
+      const reason=response.status===429?'Too many requests. Please wait a few minutes.':
+        response.status===422?'This passage has changed. Refresh the essay and try again.':
+        'Couldn’t save that. Please try again.';
+      throw Object.assign(Error(reason),{readerMessage:reason});
+    }
     const data=await response.json();
     if (seq!==requestID) return;
     online=true;
@@ -320,7 +332,7 @@
         tell(active?'Liked':'Like removed');
       } else if (!panel.open) tell(active?'Highlighted anonymously':'Highlight removed');
     } catch(e) {
-      const message=key?'Couldn’t save that. Please try again.':e.message;
+      const message=e.readerMessage || (key?'Couldn’t save that. Please try again.':e.message);
       if (panel.open) { const msg=document.createElement('p'); msg.textContent=message; list.prepend(msg); }
       else tell(message);
     } finally {busy=false;}
@@ -535,7 +547,10 @@
   window.addEventListener('hashchange',openLink);
   window.addEventListener('focus',refresh);
   window.addEventListener('storage',e=>{
-    if (e.key===storageKey && e.newValue) { key=e.newValue; refresh(); }
+    if (e.key===storageKey || e.key===null) {
+      key=/^[0-9a-f]{64}$/.test(e.newValue)?e.newValue:'';
+      refresh();
+    }
     for (const group in visibility) if (e.key==='jt.show.'+group) {
       visibility[group]=e.newValue==='true';
       if (getSelection().isCollapsed) paint(); else needsPaint=true;
