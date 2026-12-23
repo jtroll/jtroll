@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Daybreak Weather",
+  "short_name": "Daybreak",
+  "description": "Local forecasts, weather alerts, wind, radar and air quality.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fc",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "./icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "./icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any maskable" }
+  ]
+}

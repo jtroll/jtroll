@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
     <script>
       // Keep relative assets inside a subdirectory even when a host strips the trailing slash.
@@ -14,6 +14,12 @@
       }
     </script>
     <link rel="icon" type="image/svg+xml" href="./daybreak.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Daybreak" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Daybreak Weather</title>
     <meta property="og:title" content="Daybreak Weather" />
     <meta property="og:type" content="website" />
@@ -27,9 +33,12 @@
       name="description"
       content="A detailed local forecast with hourly charts, wind maps and rain radar."
     />
-    <script type="module" crossorigin src="./assets/index-DiRJaWke.js"></script>
+    <script type="module" crossorigin src="./assets/index-DepwFSsF.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Dl_DZoUm.js">
     <link rel="modulepreload" crossorigin href="./assets/regions-gELnY53a.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-DSHJAAF8.css">
+    <link rel="modulepreload" crossorigin href="./assets/leaflet-BdsfebFE.js">
+    <link rel="stylesheet" crossorigin href="./assets/leaflet-vh-t_kPv.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-XGyl5xuS.css">
   </head>
   <body style="margin: 0">
     <div id="root"></div>
