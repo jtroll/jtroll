@@ -35,13 +35,17 @@ Create a Markdown file under `projects/` with a `title` in its front matter. It 
 
 Start from current `main`. Export the encrypted viewer, full model, mobile model and `manifest.json` into a directory outside the website checkout. Use a fresh build ID for changed files. Skip the model builder’s old Git upload step.
 
-Run `python3 houseconcept/_publish.py /path/to/export` from the repository. It checks the export, uploads missing encrypted files, then compares each public download to its source and checks browser access from jtroll.com. It replaces the local manifest only after the entire build passes. Retry the same command after an interruption.
+From a clean, current checkout of `main`, release an approved export with one command.
 
-- For automated uploads, install `vercel-blob==0.6.4` in the build environment and supply the `houseconcept-assets` store’s `BLOB_READ_WRITE_TOKEN` through the environment. Keep credentials out of the repository and chat.
-- For a release from chat with dashboard access, upload just the encrypted `.bin` files to the `houseconcept` folder of `houseconcept-assets` in JT’s projects. Keep the exact filenames. Run the same command with the export to verify the upload and prepare the manifest. This path needs only Python.
-- Use `--check` for a read-only comparison. A different file at an existing URL requires a fresh build ID.
+```sh
+python houseconcept/_release.py /path/to/export
+```
 
-Publish only the verified `houseconcept/manifest.json` to `main` for a model update. Check the build ID at `https://www.jtroll.com/houseconcept/manifest.json` after Pages deploys. Keep the preceding build in Vercel for rollback. To roll back, restore its verified manifest from Git and publish that file.
+The export directory contains `manifest.json` and the encrypted files. The command obtains a temporary Vercel identity, uploads missing files, verifies every public download and its browser access, then pushes only `houseconcept/manifest.json` to GitHub Pages. It waits for the exact manifest at `https://www.jtroll.com/houseconcept/manifest.json`. Retry the same command after an interruption. If main changed, refresh the checkout first.
+
+On a new machine, sign in to GitHub for Git pushes and to the Vercel CLI. Install `vercel-blob==0.6.4` in the Python build environment. The `houseconcept-publisher` project's development environment is connected to `houseconcept-assets` through OIDC. No local environment file or permanent upload token is needed. The project has no website deployment.
+
+For a read-only verification, use `python houseconcept/_publish.py /path/to/export --check`. Retain the preceding encrypted build in Vercel. To roll back, restore its verified manifest from Git and publish only that file.
 
 ## Reader features
 

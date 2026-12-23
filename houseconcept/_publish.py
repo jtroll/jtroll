@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.error import HTTPError
@@ -92,8 +93,12 @@ def verify(path, expected):
 def upload(path, expected):
     # Use only credentials scoped to the store that the production viewer reads.
     token = os.environ.get("BLOB_READ_WRITE_TOKEN", "")
-    if not token.startswith(f"vercel_blob_rw_{STORE}_") or os.environ.get("BLOB_STORE_ID"):
-        raise ValueError("Use the houseconcept-assets read-write token alone or upload via the dashboard.")
+    store = os.environ.get("BLOB_STORE_ID", "").removeprefix("store_")
+    if store:
+        if store != STORE or not os.environ.get("VERCEL_OIDC_TOKEN") or token or os.environ.get("VERCEL_BLOB_READ_WRITE_TOKEN"):
+            raise ValueError("Expected only the houseconcept-assets store and its temporary Vercel identity.")
+    elif not token.startswith(f"vercel_blob_rw_{STORE}_"):
+        raise ValueError("Run with the houseconcept-publisher development environment.")
     from vercel.blob.sync import BlobError, put_blob
 
     data = path.read_bytes()
@@ -106,15 +111,22 @@ def upload(path, expected):
         )
     except BlobError as error:
         raise ValueError(f"Upload failed for {path.name}. Check the store and retry.") from error
-    if result.url != BASE + path.name or not verify(path, expected):
-        raise ValueError(f"Upload not yet verified for {path.name}. Retry the release.")
+    if result.url != BASE + path.name:
+        raise ValueError(f"Unexpected upload destination for {path.name}.")
+    # A new object may take a few seconds to reach the public edge. Only
+    # repeat the read, never overwrite an object or accept different bytes.
+    for delay in (0, 1, 2, 4, 8, 16):
+        time.sleep(delay)
+        if verify(path, expected):
+            return
+    raise ValueError(f"Upload not yet verified for {path.name}. Retry the release.")
 
 
 def prepare(directory, check_only):
     target = HERE / "manifest.json"
     if directory == HERE.parent or HERE.parent in directory.parents:
         raise ValueError("Keep the encrypted export outside the website checkout.")
-    if f'data-asset-base="{BASE}"' not in (HERE / "index.html").read_text():
+    if f'data-asset-base="{BASE}"' not in (HERE / "index.html").read_text(encoding="utf-8"):
         raise ValueError("The site points at a different store.")
     original = target.read_bytes()
     candidate = (directory / "manifest.json").read_bytes()
@@ -133,8 +145,9 @@ def prepare(directory, check_only):
         upload(path, files[path])
 
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for _ in pool.map(transfer, files):
-            pass
+        for i, _ in enumerate(pool.map(transfer, files), 1):
+            if i % 8 == 0:
+                print(f"Verified {i}/{len(files)}", flush=True)
     print(f"Verified {len(files)} encrypted files for {manifest['build']} on Vercel.")
     if check_only or current == manifest:
         return
