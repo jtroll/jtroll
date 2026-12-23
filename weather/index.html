@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Keep relative assets inside a subdirectory even when a host strips the trailing slash.
+      const path = location.pathname
+      if (!path.endsWith('/') && !path.endsWith('.html')) {
+        const base = document.createElement('base')
+        base.href = location.origin + path + '/'
+        document.head.append(base)
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="./daybreak.svg" />
+    <title>Daybreak Weather</title>
+    <meta
+      name="description"
+      content="A detailed local forecast with hourly charts, wind maps and rain radar."
+    />
+    <script type="module" crossorigin src="./assets/index-6cMVdaOU.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/regions-gELnY53a.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-Cp3UOQ_C.css">
+  </head>
+  <body style="margin: 0">
+    <div id="root"></div>
+  </body>
+</html>
