@@ -1,8 +1,10 @@
 /* ===== Lightbox ===== */
 .lightbox::backdrop { background: transparent; }
-.lightbox[open] { display: flex; }
+.lightbox[open] { display: flex; overflow-x: hidden; }
 .lightbox [hidden] { display: none; }
 html:has(.lightbox[open]) { overflow: hidden; }
+/* Keep long swipes from navigating back to the previous page. */
+html:has(.lightbox[open]:not(.is-single)) { overscroll-behavior-x: none; }
 .lightbox {
   position: fixed; inset: 0;
   width: 100%; height: 100%; max-width: none; max-height: none;
