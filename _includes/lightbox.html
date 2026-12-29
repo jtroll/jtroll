@@ -1,0 +1,27 @@
+{% assign viewer_item = "photo" %}
+{% if page.layout == "article" %}{% assign viewer_item = "image" %}{% endif %}
+<dialog class="lightbox" id="photo-lightbox" aria-label="{{ viewer_item | capitalize }} viewer">
+  <button class="lightbox-close" type="button" id="lightbox-close" aria-label="Close">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <button class="lightbox-btn lightbox-btn--prev" type="button" id="lightbox-prev" aria-label="Previous {{ viewer_item }}">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M9 2.5L4.5 7L9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <button class="lightbox-btn lightbox-btn--next" type="button" id="lightbox-next" aria-label="Next {{ viewer_item }}">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M5 2.5L9.5 7L5 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <figure class="lightbox-figure">
+    <picture class="lightbox-media"></picture>
+    <figcaption class="lightbox-caption" aria-live="polite" aria-atomic="true">
+      <span class="lightbox-count" id="lightbox-count"></span>
+      <span class="lightbox-label" id="lightbox-label"></span>
+    </figcaption>
+  </figure>
+</dialog>
+<script src="/assets/lightbox.js?v=1" defer></script>
