@@ -34,9 +34,47 @@
     let available = false, seen = false, stopped = !body ||
       Number(read('localStorage', cooldownKey)) > started ||
       !!read('sessionStorage', sessionKey);
-    let scrolled = false, raf = null;
+    let scrolled = false, raf = null, hideTimer = null;
+    const root = document.documentElement;
+    const mobile = matchMedia('(max-width: 760px), (max-width: 1320px) and (pointer: coarse)');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    root.classList.add('has-essay-invite-ui');
 
-    function hide() { invite.hidden = true; }
+    function syncDock() {
+      const active = mobile.matches && !invite.hidden && invite.classList.contains('is-visible');
+      const height = active ? invite.offsetHeight : 0;
+      root.style.setProperty('--essay-invite-lift', Math.max(0, height - 8) + 'px');
+      const viewport = window.visualViewport;
+      const keyboard = active && invite.contains(document.activeElement) && viewport
+        ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0;
+      root.style.setProperty('--essay-invite-keyboard', keyboard + 'px');
+    }
+
+    function show() {
+      if (invite.classList.contains('is-visible')) { syncDock(); return; }
+      clearTimeout(hideTimer);
+      hideTimer = null;
+      invite.hidden = false;
+      invite.inert = false;
+      invite.removeAttribute('aria-hidden');
+      // Establish the offscreen starting pose before transitioning both surfaces.
+      if (mobile.matches) invite.getBoundingClientRect();
+      invite.classList.add('is-visible');
+      syncDock();
+    }
+
+    function hide() {
+      if (invite.hidden || !invite.classList.contains('is-visible')) return;
+      if (invite.contains(document.activeElement)) document.activeElement.blur();
+      invite.classList.remove('is-visible');
+      invite.inert = true;
+      invite.setAttribute('aria-hidden', 'true');
+      syncDock();
+      clearTimeout(hideTimer);
+      if (mobile.matches && !reduced.matches) {
+        hideTimer = setTimeout(() => { invite.hidden = true; hideTimer = null; }, 340);
+      } else invite.hidden = true;
+    }
     suppressInvite = function() { stopped = true; hide(); };
     function dismiss() {
       write('localStorage', cooldownKey, Math.max(Number(read('localStorage', cooldownKey)) || 0, Date.now() + 30 * day));
@@ -56,16 +94,17 @@
       raf = null;
       if (!available || stopped || !scrolled || document.visibilityState === 'hidden') return;
       const viewport = window.innerHeight;
-      if (viewport <= 450) { hide(); return; }
+      const interacting = invite.contains(document.activeElement);
+      if (viewport <= 450 && !interacting) { hide(); return; }
       const bounds = body.getBoundingClientRect();
       const end = box.getBoundingClientRect();
       // Stop for this visit once the permanent signup is about to enter view.
-      if (end.top <= viewport + 24) { suppressInvite(); return; }
+      if (end.top <= viewport + 24 && !interacting) { suppressInvite(); return; }
       const progress = (viewport * 0.5 - bounds.top) / Math.max(1, bounds.height);
-      const selecting = window.getSelection()?.isCollapsed === false ||
+      const selection = window.getSelection();
+      const selecting = (selection?.isCollapsed === false && body.contains(selection.anchorNode)) ||
         body.classList.contains('is-picking') ||
         document.querySelector('dialog[open], .selection-actions:not([hidden])');
-      const interacting = invite.contains(document.activeElement);
       if (selecting || (!interacting && (progress < 0.5 || Date.now() - started < 10000))) {
         hide();
         return;
@@ -74,7 +113,7 @@
         seen = true;
         write('sessionStorage', sessionKey, '1');
       }
-      invite.hidden = false;
+      show();
     }
     function schedule() {
       if (raf === null) raf = requestAnimationFrame(update);
@@ -83,7 +122,13 @@
       if (stopped) return;
       available = true;
       window.addEventListener('scroll', () => { scrolled = true; schedule(); }, { passive: true });
-      window.addEventListener('resize', schedule, { passive: true });
+      window.addEventListener('resize', () => { syncDock(); schedule(); }, { passive: true });
+      window.visualViewport?.addEventListener('resize', syncDock, { passive: true });
+      window.visualViewport?.addEventListener('scroll', syncDock, { passive: true });
+      invite.addEventListener('focusin', syncDock);
+      invite.addEventListener('focusout', () => requestAnimationFrame(syncDock));
+      mobile.addEventListener('change', syncDock);
+      if (window.ResizeObserver) new ResizeObserver(syncDock).observe(invite);
       document.addEventListener('selectionchange', schedule);
       document.addEventListener('visibilitychange', schedule);
       window.addEventListener('storage', event => {
