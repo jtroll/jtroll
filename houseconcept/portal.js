@@ -83,16 +83,187 @@
   async function get(path, root = base, signal) {
     const url = new URL(path, root);
     if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) throw Error('Invalid house file.');
-    // Only encrypted payloads are cached by the browser. Keys remain in memory.
+    // Check the active release on every sign-in.
     const response = await fetch(url, path === 'manifest.json' ? {cache:'no-cache'} : {signal});
     if (!response.ok) throw Error('A house file could not be downloaded. Please try again.');
     return response;
   }
-  async function decrypt(key, item, build, signal) {
-    const payload = await (await get(item.file, assetBase, signal)).arrayBuffer();
-    if (payload.byteLength !== item.bytes) throw Error('The download was interrupted. Please try again.');
-    return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(item.iv),additionalData:encoder.encode(`houseconcept:1:${item.aadBuild || build}:${item.id}`)},key,payload);
+  // Only authenticated ciphertext goes into this named cache. Always recheck the manifest.
+  const cacheName='houseconcept-encrypted-v1';
+  const api=window.__HOUSE_STATUS={saved:0,fetched:0,fallback:false,preview:false,phase:'locked',recovered:0};
+  const store=async()=>{try{return await caches.open(cacheName)}catch{api.fallback=true;return null}};
+  const fileURL=item=>{
+    const u=new URL(item.file,assetBase);
+    if(u.origin!==assetBase.origin||!u.pathname.startsWith(assetBase.pathname)||!/^r[0-9]+-[0-9a-f]{12}-(viewer|(?:mobile-)?model-[0-9]+)\.bin$/.test(item.file))throw Error('Invalid model file.');
+    return u.href;
+  };
+  async function discardOthers(cache,manifest){
+    if(!cache)return;
+    try{
+      const valid=new Set([manifest.viewer,...manifest.model,...(manifest.mobile?.model||[])].map(fileURL));
+      for(const r of await cache.keys()){
+        if(r.url.startsWith(assetBase.href)&&!valid.has(r.url))await cache.delete(r);
+      }
+    }catch{api.fallback=true}
   }
+  async function part(cache,key,item,build,signal){
+    const id=fileURL(item);
+    const open=async b=>{
+      if(b.byteLength!==item.bytes)throw Error('Incomplete download. Please try again.');
+      return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(item.iv),additionalData:encoder.encode('houseconcept:1:'+(item.aadBuild||build)+':'+item.id)},key,b);
+    };
+    let hit;
+    if(cache)try{hit=await cache.match(id)}catch{api.fallback=true}
+    if(hit){
+      try {
+        const b=await hit.arrayBuffer();
+        const data=await open(b);
+        api.saved++;
+        return {data,saved:true};
+      } catch(e) {
+        // A wrong password must not invalidate a correct cached viewer.
+        if(item.id!=='viewer')await cache.delete(id).catch(()=>{});
+        api.recovered++;
+      }
+    }
+    const fresh=async reload=>{
+      const res=await fetch(id,{signal,cache:reload?'reload':'default'});
+      if(!res.ok)throw Error('A house file could not be downloaded. Please try again.');
+      const b=await res.arrayBuffer();
+      const data=await open(b);
+      if(cache&&!signal.aborted)try{
+        await cache.put(id,new Response(b,{headers:{'Content-Type':'application/octet-stream'}}));
+      }catch{api.fallback=true}
+      api.fetched++;
+      return {data,saved:false};
+    };
+    try{return await fresh(!!hit)}
+    catch(e){if(hit||signal.aborted||item.id==='viewer'||e.name!=='OperationError')throw e;return fresh(true)}
+  }
+  const mb=n=>Math.round(n/1e6);
+  async function inflate(input,target,format='gzip'){
+    const reader=input.pipeThrough(new DecompressionStream(format)).getReader();
+    let offset=0;
+    try{
+      for(;;){
+        const {done,value}=await reader.read();
+        if(done)break;
+        if(offset+value.length>target.length)throw Error('Unexpected model size. Please reload.');
+        target.set(value,offset);offset+=value.length;
+      }
+      if(offset!==target.length)throw Error('Incomplete house model. Please try again.');
+    } catch(e){await reader.cancel().catch(()=>{});throw e}
+    finally{reader.releaseLock()}
+  }
+  function packetStream(profile,parts,limit,obtain,signal,progress){
+    const queue=[];let next=0;
+    function fill(){
+      while(queue.length<limit&&next<parts.length&&!signal.aborted){
+        const item=parts[next++];
+        queue.push(obtain(item).then(x=>{progress(item,x.saved);return x},error=>({error})));
+      }
+    }
+    fill();
+    return new ReadableStream({async pull(controller){
+      if(!queue.length){controller.close();return}
+      const p=await queue.shift();
+      if(p.error){controller.error(p.error);return}
+      controller.enqueue(new Uint8Array(p.data));fill();
+    }});
+  }
+  async function streamModel(manifest,profile,cache,key,stop,meta,choice){
+    const {signal}=stop,parts=profile.model,limit=profile===manifest.mobile?2:3;
+    const obtain=item=>part(cache,key,item,manifest.build,signal);
+    if(!Number.isSafeInteger(profile.modelBytes)||profile.modelBytes<20||profile.modelBytes>2**31||!parts.length)throw Error('Invalid model size.');
+    const output=new Uint8Array(profile.modelBytes);
+    let progressive=false;
+    if(meta?.runs)try{new DecompressionStream('deflate-raw');progressive=true}catch{}
+    let seen=0,total=parts.reduce((s,p)=>s+p.bytes,0),net=0,local=0;
+    const describe=()=>{
+      const detail=local&&net?'Using saved files and downloading updates':local?'Opening saved model':'Downloading model';
+      return detail+' · '+mb(seen)+' of '+mb(total)+' MB';
+    };
+    function update(item,hit){
+      seen+=item.bytes;if(hit)local+=item.bytes;else net+=item.bytes;
+      if(!signal.aborted){progress.value=seen/total*100;tell(describe())}
+    }
+    if(!progressive){
+      api.mode='sequential';
+      await inflate(packetStream(profile,parts,limit,obtain,signal,update),output);
+      await discardOthers(cache,manifest);
+      return output.buffer;
+    }
+    api.mode='progressive';
+    let expected=0;
+    const all=meta.runs.map(([group,start,size,length],i)=>{
+      if(start!==expected||size<1||parts[i]?.bytes!==length+16)throw Error('Unexpected model part. Please refresh.');
+      expected+=size;
+      return {group,start,size,i,part:parts[i]};
+    });
+    if(expected!==output.byteLength||all.length!==parts.length)throw Error('Unexpected model layout.');
+    const later=all.filter(p=>p.group.startsWith(choice.other+'-'));
+    const first=all.filter(p=>!later.includes(p));
+    const rank=p=>p.group===choice.state+'-'+choice.focus?0:p.group==='base'?1:2;
+    first.sort((a,b)=>rank(a)-rank(b));
+    total=first.reduce((s,p)=>s+p.part.bytes,0);
+    api.firstBytes=total;api.remainingBytes=later.reduce((s,p)=>s+p.part.bytes,0);
+    api.firstGroup=first[0].group;api.firstCount=first.length;api.remainingCount=later.length;
+    async function run(list,changed,lanes){
+      let index=0,failed;
+      async function worker(){
+        while(index<list.length&&!failed&&!signal.aborted){
+          const {part,start,size,i}=list[index++];
+          try{
+            const {data,saved}=await obtain(part);
+            const last=i===all.length-1;
+            const bytes=new Uint8Array(data,i===0?10:0,data.byteLength-(i===0?10:0)-(last?8:0));
+            const raw=new Blob(last?[bytes]:[bytes,new Uint8Array([1,0,0,255,255])]).stream();
+            await inflate(raw,output.subarray(start,start+size),'deflate-raw');
+            changed(part,saved);
+          }catch(e){failed=e}
+        }
+      }
+      await Promise.all(Array.from({length:lanes},worker));
+      if(failed)throw failed;
+      if(signal.aborted)throw Error('Loading stopped.');
+    }
+    await run(first,update,limit);
+    api.phase='selected';
+    const lo=later[0].start,hi=later.at(-1).start+later.at(-1).size;
+    if(later.some((p,i)=>i&&later[i-1].start+later[i-1].size!==p.start))throw Error('Invalid deferred range.');
+    const pending=[];
+    let inFlight=null;
+    const stream=window.__HOUSE_STREAM={
+      choice,complete:false,failed:false,
+      slice(buffer,a,b){
+        const view=buffer.slice(a,b);
+        if(!this.complete&&a>=lo&&a<hi){
+          if(b>hi)throw Error('Inconsistent geometry range.');
+          pending.push([a,new Uint8Array(view)]);
+        }
+        return view;
+      },
+      start(){
+        if(inFlight)return inFlight;
+        api.phase='background';this.failed=false;let count=0;
+        inFlight=run(later,part=>{count+=part.bytes;api.backgroundRead=count;this.notify?.()},limit).then(async()=>{
+          // Publish all of the other comparison's attributes in one turn, before it can be shown.
+          for(const [offset,view] of pending)view.set(output.subarray(offset,offset+view.byteLength));
+          pending.length=0;
+          this.complete=true;api.phase='ready';
+          performance.mark('house-rest-ready');this.notify?.();
+          await discardOthers(cache,manifest);
+          if(window.__HOUSE_STREAM===this)delete window.__HOUSE_STREAM;
+          return true;
+        }).catch(()=>{
+          this.failed=true;api.phase='retry';inFlight=null;this.notify?.();return false
+        });
+        return inFlight;
+      }
+    };
+    return output.buffer;
+  }
+
   get('manifest.json').then(r=>r.json()).then(m=>{sizeManifest=m;updateSize()}).catch(()=>{});
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -110,84 +281,53 @@
       const profile=profileName==='mobile'?manifest.mobile:manifest;
       const material = await crypto.subtle.importKey('raw',encoder.encode(password.value),'PBKDF2',false,['deriveKey']);
       const key = await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(manifest.salt),iterations:manifest.iterations},material,{name:'AES-GCM',length:256},false,['decrypt']);
+      const cache=await store();
       let viewer;
-      try { viewer = await decrypt(key, manifest.viewer, manifest.build); }
-      catch (error) { if (error.name === 'OperationError') throw Error('That password didn’t unlock the house. Please try again.'); throw error; }
-      password.value = ''; form.hidden = true; progress.hidden = false;
-      // Only start the model queue after the viewer has authenticated successfully.
-      const {signal} = stop;
-      const parts = profile.model;
-      const total = parts.reduce((sum, item) => sum + item.bytes, 0);
-      const limit = profileName === 'mobile' ? 2 : 3;
-      const pending = [];
-      let requested = 0, downloaded = 0;
-      if (!Number.isSafeInteger(profile.modelBytes) || profile.modelBytes <= 0 ||
-          profile.modelBytes > 2**31 || !parts.length) throw Error('Invalid model size. Please reload.');
-      const mb = n => Math.round(n / 1000000);
-      $('size').textContent = mb(total + manifest.viewer.bytes);
-      progress.value = 0;
-      tell('Loading the house… 0 of ' + mb(total) + ' MB');
-      function refill() {
-        while (pending.length < limit && requested < parts.length && !signal.aborted) {
-          const item = parts[requested++];
-          // Attach both handlers now. A later request can fail before it reaches the front.
-          pending.push(decrypt(key, item, manifest.build, signal).then(data => {
-            if (!signal.aborted) {
-              downloaded += item.bytes;
-              progress.value = 100 * downloaded / total;
-              tell(downloaded === total ? 'Preparing the rooms…' :
-                'Loading the house… ' + mb(downloaded) + ' of ' + mb(total) + ' MB');
-            }
-            return {data};
-          }, error => ({error})));
-        }
+      try { viewer=await part(cache,key,manifest.viewer,manifest.build,stop.signal); }
+      catch(error) { if(error.name==='OperationError')throw Error('That password didn’t unlock the house. Please try again.'); throw error; }
+      password.value='';form.hidden=true;progress.hidden=false;progress.value=0;
+      tell(viewer.saved?'Opening saved model…':'Preparing the preview…');
+      performance.mark('house-authenticated');
+      let html=await new Response(new Blob([viewer.data]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      viewer=null;
+      // The data and thumbnails only exist inside the authenticated encrypted viewer.
+      const marker='<!--summit-private-assets:';
+      const begin=html.indexOf(marker),end=begin<0?-1:html.indexOf('-->',begin);
+      let meta=null;
+      const params=new URL(location.href).searchParams,room=params.get('room')||'';
+      const state=room.startsWith('today-')?'today':room.startsWith('proposed-')||params.get('comparison')==='proposed'?'proposed':'today';
+      const yard=state==='proposed'&&params.get('view')==='backyard'&&!room;
+      const choice={state,other:state==='today'?'proposed':'today',focus:room.match(/-(upper|lower|garage)-/)?.[1]||'garden'};
+      if(begin>=0&&end>begin){
+        const bundle=JSON.parse(html.slice(begin+marker.length,end));
+        meta=bundle[profileName];
+        const picture=meta.previews[yard?'backyard':state==='today'?'home':'proposed'];
+        const name=yard?'Proposed backyard':state==='today'?'Today':'Proposed';
+        const img=$('house-cover');
+        window.__HOUSE_PREVIEW={picture,name};
+        img.src=picture;img.alt=name+' · property preview';
+        $('cover-name').textContent=name;
+        $('cover-sub').textContent=room?'Opening the selected room':'Opening the interactive view';
+        document.body.classList.add('unlocking');
+        $('quick-lock').onclick=()=>location.reload();
+        api.preview=true;api.phase='preview';performance.mark('house-preview');
+        await img.decode().catch(()=>{});
+        html=html.slice(0,begin)+html.slice(end+3);
+        meta={runs:meta.runs};
       }
-      refill();
-      const graphics = window.__HOUSE_GRAPHICS.ensure(profileName === 'mobile');
-      const [html] = await Promise.all([
-        new Response(new Blob([viewer]).stream().pipeThrough(new DecompressionStream('gzip'))).text(), graphics
-      ]);
-      viewer = null;
-      // Deliver authenticated chunks to gzip strictly in manifest order, respecting backpressure.
-      const stream = new ReadableStream({
-        async pull(controller) {
-          if (!pending.length) { controller.close(); return; }
-          const part = await pending.shift();
-          if (part.error) { controller.error(part.error); stop.abort(); return; }
-          controller.enqueue(new Uint8Array(part.data));
-          refill();
-        },
-        cancel() { stop.abort(); }
-      });
-      // Fill the final parsed-model input once. Avoid a 1 GB blob URL and second read on desktop.
-      const reader = stream.pipeThrough(new DecompressionStream('gzip')).getReader();
-      let model = new Uint8Array(profile.modelBytes), offset = 0;
-      try {
-        for (;;) {
-          const {done, value} = await reader.read();
-          if (done) break;
-          if (offset + value.length > model.length) throw Error('Unexpected model size. Please reload.');
-          model.set(value, offset);
-          offset += value.length;
-        }
-        if (offset !== model.length) throw Error('The house download is incomplete. Please try again.');
-      } catch (error) {
-        stop.abort();
-        await reader.cancel().catch(() => {});
-        throw error;
-      } finally { reader.releaseLock(); }
-      window.__HOUSE_PROFILE = profileName;
-      window.__HOUSE_MODEL_BUFFER = model.buffer;
-      model = null;
-      document.open(); document.write(html); document.close();
-    } catch (error) {
-      window.__HOUSE_GRAPHICS.dispose();
-      stop.abort();
-      window.__HOUSE_MODEL_BUFFER = null;
-      progress.value = 0;
-      form.hidden = false; progress.hidden = true; password.disabled = false;
-      button.disabled = false; busy = false;
-      tell(error.name === 'OperationError' ? 'A house file could not be verified. Please refresh and try again.' : error.message === 'Failed to fetch' ? 'The download was interrupted. Please check your connection and try again.' : error.message || 'The house could not be loaded. Please try again.', true);
+      const setup=window.__HOUSE_GRAPHICS.ensure(profileName==='mobile');
+      const [model]=await Promise.all([streamModel(manifest,profile,cache,key,stop,meta,choice),setup]);
+      window.__HOUSE_PROFILE=profileName;
+      window.__HOUSE_MODEL_BUFFER=model;
+      tell('Preparing the view…');
+      document.open();document.write(html);document.close();
+    } catch(error) {
+      stop.abort();window.__HOUSE_GRAPHICS.dispose();
+      delete window.__HOUSE_STREAM;delete window.__HOUSE_PREVIEW;window.__HOUSE_MODEL_BUFFER=null;
+      document.body.classList.remove('unlocking');$('house-cover')?.removeAttribute('src');
+      api.phase='locked';api.preview=false;progress.value=0;
+      form.hidden=false;progress.hidden=true;password.disabled=false;button.disabled=false;busy=false;
+      tell(error.name==='OperationError'?'A house file could not be verified. Please try again.':error.message==='Failed to fetch'?'The download was interrupted. Please try again.':error.message||'Please reload and try again.',true);
       password.focus();
     }
   });

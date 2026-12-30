@@ -27,10 +27,35 @@
     .note{font-size:12px;line-height:1.7;margin-top:27px;color:#718077}footer{margin-top:40px;border-top:1px solid #d9dfd4;padding-top:20px;font-size:12px}
     footer a{color:#586e61;text-decoration:none}footer a:hover{text-decoration:underline}[hidden]{display:none!important}
     @media(max-width:480px){body{padding:25px}h1{font-size:34px}.mark{margin-bottom:22px}}
+  #quick-lock,.cover-only{display:none}
+body.unlocking{background:#829469;overflow:hidden;display:block;padding:0}
+.unlocking .cover-only{display:block}
+.unlocking main>:not(.cover-only):not(#message):not(#progress){display:none}
+.unlocking #house-cover{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.unlocking main{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;padding:19px 22px 16px;background:#fbfaf6f7;border:1px solid #fff9;border-radius:19px;box-shadow:0 7px 36px #17231926;width:min(374px,calc(100vw - 32px));box-sizing:border-box}
+.unlocking #quick-lock,#loading .preview-lock{display:block;position:fixed;top:max(15px,env(safe-area-inset-top));right:16px;background:#fbfaf6;color:#243930;border:1px solid #d1d8cf;border-radius:24px;padding:10px 17px;font:500 14px system-ui;z-index:5;cursor:pointer;width:auto;margin:0}
+.unlocking #cover-name{font-size:12px;color:#6c5943;letter-spacing:.025em;margin:0 0 4px}
+.unlocking #cover-sub{font-size:20px;letter-spacing:-.025em;line-height:1.3;font-weight:550;margin:0;color:#17291e}
+.unlocking #progress{height:6px;accent-color:#3d6251;margin:13px 0 0;display:block}
+.unlocking #message{font:13px/1.4 system-ui;font-variant-numeric:tabular-nums;margin:10px 0 0;min-height:19px;color:#425c4f}
+#loading.has-cover{position:fixed;inset:0;padding:0;background:#829469;z-index:9000;justify-content:flex-end}
+#loading.has-cover.hidden{display:none!important}
+#loading.has-cover .cover-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#loading.has-cover .load-panel{z-index:2;position:relative;border-radius:19px;box-sizing:border-box;width:min(374px,calc(100vw - 32px));margin:0 auto max(22px,env(safe-area-inset-bottom));background:#fbfaf6f7;box-shadow:0 7px 36px #17231926;border:1px solid #fff9;padding:18px 22px 16px}
+#loading.has-cover h2{font:550 20px/1.3 system-ui;letter-spacing:-.025em;margin:4px 0 13px}
+#loading.has-cover .load-note{min-height:20px}
+#remaining-house{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);z-index:2000;max-width:80vw;background:#faf9f4f7;color:#234534;font:13px/1.35 system-ui;padding:10px 17px;box-shadow:0 3px 14px #19221226;border-radius:22px;border:1px solid #dde1d9;pointer-events:none}
+#remaining-house.retry{pointer-events:auto;cursor:pointer}
+#remaining-house[hidden]{display:none!important}
+
   </style>
 </head>
 <body>
+  <img class="cover-only" id="house-cover" alt="">
+  <button id="quick-lock" type="button">Lock</button>
   <main>
+    <div id="cover-name" class="cover-only"></div>
+    <h2 id="cover-sub" class="cover-only"></h2>
     <svg class="mark" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 45V23L26 8l18 15v22H8Z"/><path d="M21 45V30h10v15M3 26 26 6l23 20M13 17V8h7"/></svg>
     <div class="eyebrow">Friends &amp; family</div>
     <h1>House concept.</h1>
@@ -44,10 +69,10 @@
     </form>
     <progress id="progress" max="100" value="0" hidden aria-label="House download progress"></progress>
     <p id="message" role="status" aria-live="polite"></p>
-    <p class="note">Phones automatically use a lighter version with the same rooms and controls. The first visit downloads about <span id="size">115–232</span> MB; Wi-Fi is recommended.</p>
+    <p class="note">Phones automatically use a lighter version with the same rooms and controls. The first visit downloads about <span id="size">200–390</span> MB. This browser can save encrypted files for faster visits. You’ll still need the password.</p>
     <footer><a href="/">← Back to jtroll.com</a></footer>
     <noscript><p>JavaScript is needed to unlock and explore the house.</p></noscript>
   </main>
-  <script src="portal.js?v=bec651f72056" data-asset-base="https://wop8ozro7bluvkco.public.blob.vercel-storage.com/houseconcept/" defer></script>
+  <script src="portal.js?v=819732c61654" data-asset-base="https://wop8ozro7bluvkco.public.blob.vercel-storage.com/houseconcept/" defer></script>
 </body>
 </html>
