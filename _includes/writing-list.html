@@ -1,4 +1,4 @@
-{% assign essays = site.pages | where: 'layout', 'article' | sort: 'published_on' | reverse %}
+{% assign essays = site.pages | where: 'layout', 'article' | where_exp: 'essay', 'essay.newsletter_preview != true' | sort: 'published_on' | reverse %}
 <div class="writing-featured">
   {% for essay in essays limit:2 %}
     {% include writing-card.html essay=essay latest=forloop.first %}

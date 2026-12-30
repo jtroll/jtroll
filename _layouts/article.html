@@ -38,7 +38,7 @@ script: /assets/article.js
       {% if page.next_external %}
         {% assign next_essay = site.data.external_writing | where: 'id', page.next_external | first %}
       {% else %}
-        {% assign essays = site.pages | where: 'layout', 'article' | sort: 'published_on' | reverse %}
+        {% assign essays = site.pages | where: 'layout', 'article' | where_exp: 'essay', 'essay.newsletter_preview != true' | sort: 'published_on' | reverse %}
         {% for essay in essays %}
           {% if essay.url == page.url %}{% assign next_essay = essays[forloop.index] %}{% break %}{% endif %}
         {% endfor %}

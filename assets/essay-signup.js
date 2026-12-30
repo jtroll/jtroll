@@ -6,10 +6,15 @@
   const notice = box.querySelector('[role=status]');
   const intro = box.querySelector('[data-intro]');
   const invite = document.querySelector('.essay-invite');
-  const cooldownKey = 'jt:essay-invite:until';
-  const sessionKey = 'jt:essay-invite:shown';
+  const preview = box.hasAttribute('data-preview');
+  const prefix = preview ? 'jt:preview:essay-invite:' : 'jt:essay-invite:';
+  const cooldownKey = prefix + 'until';
+  const sessionKey = prefix + 'shown';
+  if (preview && new URLSearchParams(location.search).has('reset')) {
+    try { localStorage.removeItem(cooldownKey); sessionStorage.removeItem(sessionKey); } catch {}
+  }
   const day = 86400000;
-  const thankYou = 'If you’re new here, confirm your email to get the next essay. Already subscribed? You’re all set.';
+  const thankYou = preview ? 'Preview only — no email was sent. In the live version, check your inbox to confirm.' : 'If you’re new here, confirm your email to get the next essay. Already subscribed? You’re all set.';
   let pending = false;
   let suppressInvite = () => {};
   let enableInvite = () => {};
@@ -92,8 +97,10 @@
   }
 
   async function setup() {
-    const state = await fetch(service + '/status', { credentials: 'omit' });
-    if (!state.ok || !(await state.json()).email) return;
+    if (!preview) {
+      const state = await fetch(service + '/status', { credentials: 'omit' });
+      if (!state.ok || !(await state.json()).email) return;
+    }
     box.querySelectorAll('[data-rss]').forEach(el => el.hidden = true);
     intro.hidden = false;
     form.hidden = false;
@@ -119,7 +126,7 @@
       submit.disabled = true;
       status.textContent = 'Sending…';
       try {
-        const response = await fetch(service + '/subscribe', {
+        const response = preview ? { ok: true, json: async () => ({ ok: true }) } : await fetch(service + '/subscribe', {
           method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(Object.fromEntries(new FormData(target))), signal: AbortSignal.timeout(15000)
         });

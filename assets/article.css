@@ -241,7 +241,7 @@
 .essay-invite-status:empty { display: none; }
 .essay-invite-status { color: var(--ink-2); font-size: 13px; margin-top: 10px; }
 @keyframes essay-invite-enter { from { transform: translateY(8px); opacity: 0; } }
-@media (max-width: 1370px) {
+@media (max-width: 1320px) {
   .essay-invite {
     right: 50%; transform: translateX(50%);
     width: max-content; max-width: calc(100% - 24px);

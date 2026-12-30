@@ -4,6 +4,9 @@
   if (!tools || !body) return;
   const path = tools.dataset.path;
   const endpoint = q('.essay-signup').dataset.service + '/reactions';
+  const preview = q('.essay-signup').hasAttribute('data-preview');
+  const previewRecords = new Map();
+  const visibilityPrefix = preview ? 'jt.preview.show.' : 'jt.show.';
   const panel = q('#passages'), list = q('.passage-list'), menu = q('.selection-actions');
   const heart = q('[data-like]'), toast = q('.reader-toast');
   const content = body.textContent;
@@ -95,7 +98,7 @@
     const savedKey=localStorage.getItem(storageKey);
     key=/^[0-9a-f]{64}$/.test(savedKey) ? savedKey : '';
     for (const group in visibility) {
-      const saved = localStorage.getItem('jt.show.' + group);
+      const saved = localStorage.getItem(visibilityPrefix + group);
       if (saved !== null) visibility[group] = saved === 'true';
     }
   } catch { key = null; }
@@ -281,12 +284,12 @@
   }
   function showGroup(group,on) {
     visibility[group]=on;
-    try { localStorage.setItem('jt.show.'+group,String(on)); } catch {}
+    try { localStorage.setItem(visibilityPrefix+group,String(on)); } catch {}
   }
   async function request(update={}) {
     // Keep passive visits out of persistent storage. Reuse existing ownership
     // keys, including ones written by another open tab, on the first save.
-    if (update.mark && !key) {
+    if (update.mark && !key && !preview) {
       try {
         const prior=localStorage.getItem(storageKey);
         const id=/^[0-9a-f]{64}$/.test(prior) ? prior :
@@ -296,7 +299,11 @@
       } catch { throw Error('Allow browser storage to save likes and highlights.'); }
     }
     const seq=++requestID;
-    const response=await fetch(endpoint,{
+    if (preview && update.mark) {
+      if (update.active) previewRecords.set(update.mark, {mark:update.mark,total:1,mine:true});
+      else previewRecords.delete(update.mark);
+    }
+    const response=preview ? {ok:true,json:async()=>({results:[...previewRecords.values()]})} : await fetch(endpoint,{
       method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({path,key:key||undefined,...update}),signal:AbortSignal.timeout(14000)
     });
@@ -551,7 +558,7 @@
       key=/^[0-9a-f]{64}$/.test(e.newValue)?e.newValue:'';
       refresh();
     }
-    for (const group in visibility) if (e.key==='jt.show.'+group) {
+    for (const group in visibility) if (e.key===visibilityPrefix+group) {
       visibility[group]=e.newValue==='true';
       if (getSelection().isCollapsed) paint(); else needsPaint=true;
       if (panel.open) renderList();

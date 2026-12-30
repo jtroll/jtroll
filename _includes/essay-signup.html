@@ -1,4 +1,4 @@
-<aside class="essay-signup article-column" id="subscribe" aria-label="Subscribe to essays" data-service="https://jt-essay-readers.jtroll2165.chatgpt.site">
+<aside class="essay-signup article-column" id="subscribe" aria-label="Subscribe to essays" data-service="https://jt-essay-readers.jtroll2165.chatgpt.site"{% if page.newsletter_preview %} data-preview{% endif %}>
   <div class="signup-copy">
     <h2>Sometimes I write things<span>.</span></h2>
     <p data-intro hidden>It’s not that often. But I can let you know when it happens. <a href="/feed.xml">Or use RSS ↗</a></p>
@@ -13,14 +13,14 @@
   </form>
   <p class="signup-status" role="status"></p>
 </aside>
-{% if page.layout == 'article' %}
+{% if page.newsletter_preview %}
 <aside class="essay-invite" aria-labelledby="essay-invite-title" hidden>
   <button class="essay-invite-close" type="button" aria-label="Dismiss newsletter invitation">×</button>
   <h2 id="essay-invite-title">Sometimes I write things<span>.</span></h2>
   <p class="essay-invite-copy">It’s not that often. But I can let you know when it happens.</p>
   <form data-invite-signup method="post">
     <label class="reader-sr" for="essay-invite-email">Email address</label>
-    <input type="email" id="essay-invite-email" required name="email" autocomplete="email" placeholder="Your email address" maxlength="254"/>
+    <input type="email" id="essay-invite-email" required name="email" autocomplete="email" placeholder="Email address" maxlength="254"/>
     <input type="text" name="website" tabindex="-1" autocomplete="off" hidden/>
     <button type="submit">Subscribe</button>
   </form>
@@ -28,4 +28,4 @@
   <p class="essay-invite-status" role="status"></p>
 </aside>
 {% endif %}
-<script defer src="/assets/essay-signup.js?v=invite1"></script>
+<script defer src="/assets/essay-signup.js?v=invite-preview2"></script>

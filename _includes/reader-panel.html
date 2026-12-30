@@ -21,4 +21,4 @@
   <button type="button" data-dismiss aria-label="Dismiss passage actions">×</button>
 </div>
 <div class="reader-toast" role="status" aria-live="polite"></div>
-<script defer src="/assets/reader-tools.js?v=readers3"></script>
+<script defer src="/assets/reader-tools.js?v={% if page.newsletter_preview %}newsletter-preview2{% else %}readers3{% endif %}"></script>

@@ -68,4 +68,4 @@
 {% if stylesheet %}<link rel="stylesheet" href="{{ stylesheet | relative_url }}"/>{% endif %}
 {% if page.url == '/' or page.layout == 'article' %}<link rel="stylesheet" href="/assets/reader-tools.css?v=overlap2"/>{% endif %}
 <link rel="stylesheet" href="/assets/theme.css?v=cycle"/>
-<script defer src="https://cloud.umami.is/script.js" {% if page.layout == 'article' %}data-exclude-hash="true" {% endif %}data-website-id="f95f1251-9ac4-44df-8e37-a22d5716d189"></script>
+{% unless page.newsletter_preview %}<script defer src="https://cloud.umami.is/script.js" {% if page.layout == 'article' %}data-exclude-hash="true" {% endif %}data-website-id="f95f1251-9ac4-44df-8e37-a22d5716d189"></script>{% endunless %}
