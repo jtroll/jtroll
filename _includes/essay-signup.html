@@ -13,4 +13,19 @@
   </form>
   <p class="signup-status" role="status"></p>
 </aside>
-<script defer src="/assets/essay-signup.js"></script>
+{% if page.layout == 'article' %}
+<aside class="essay-invite" aria-labelledby="essay-invite-title" hidden>
+  <button class="essay-invite-close" type="button" aria-label="Dismiss newsletter invitation">×</button>
+  <h2 id="essay-invite-title">Sometimes I write things<span>.</span></h2>
+  <p class="essay-invite-copy">It’s not that often. But I can let you know when it happens.</p>
+  <form data-invite-signup method="post">
+    <label class="reader-sr" for="essay-invite-email">Email address</label>
+    <input type="email" id="essay-invite-email" required name="email" autocomplete="email" placeholder="Your email address" maxlength="254"/>
+    <input type="text" name="website" tabindex="-1" autocomplete="off" hidden/>
+    <button type="submit">Subscribe</button>
+  </form>
+  <a class="essay-invite-link" href="#subscribe">Subscribe <span aria-hidden="true">↓</span></a>
+  <p class="essay-invite-status" role="status"></p>
+</aside>
+{% endif %}
+<script defer src="/assets/essay-signup.js?v=invite1"></script>
