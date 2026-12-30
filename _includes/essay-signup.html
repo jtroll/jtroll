@@ -13,7 +13,7 @@
   </form>
   <p class="signup-status" role="status"></p>
 </aside>
-{% if page.newsletter_preview %}
+{% if page.layout == 'article' %}
 <aside class="essay-invite" aria-labelledby="essay-invite-title" hidden>
   <button class="essay-invite-close" type="button" aria-label="Dismiss newsletter invitation">×</button>
   <h2 id="essay-invite-title">Sometimes I write things<span>.</span></h2>
@@ -28,4 +28,4 @@
   <p class="essay-invite-status" role="status"></p>
 </aside>
 {% endif %}
-<script defer src="/assets/essay-signup.js?v=invite-preview3"></script>
+<script defer src="/assets/essay-signup.js?v=invite-live1"></script>
