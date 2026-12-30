@@ -5,6 +5,91 @@
   const form = box.querySelector('form');
   const notice = box.querySelector('[role=status]');
   const intro = box.querySelector('[data-intro]');
+  const invite = document.querySelector('.essay-invite');
+  const cooldownKey = 'jt:essay-invite:until';
+  const sessionKey = 'jt:essay-invite:shown';
+  const day = 86400000;
+  const thankYou = 'If you’re new here, confirm your email to get the next essay. Already subscribed? You’re all set.';
+  let pending = false;
+  let suppressInvite = () => {};
+  let enableInvite = () => {};
+
+  function read(storage, key) {
+    try { return window[storage].getItem(key); } catch { return null; }
+  }
+  function write(storage, key, value) {
+    try { window[storage].setItem(key, String(value)); } catch { /* Storage may be disabled. */ }
+  }
+
+  if (invite) {
+    const body = document.querySelector('.article-body');
+    const close = invite.querySelector('.essay-invite-close');
+    const link = invite.querySelector('.essay-invite-link');
+    const started = Date.now();
+    let available = false, seen = false, stopped = !body ||
+      Number(read('localStorage', cooldownKey)) > started ||
+      !!read('sessionStorage', sessionKey);
+    let scrolled = false, raf = null;
+
+    function hide() { invite.hidden = true; }
+    suppressInvite = function() { stopped = true; hide(); };
+    function dismiss() {
+      write('localStorage', cooldownKey, Math.max(Number(read('localStorage', cooldownKey)) || 0, Date.now() + 30 * day));
+      suppressInvite();
+    }
+    close.addEventListener('click', dismiss);
+    link.addEventListener('click', () => {
+      suppressInvite();
+      box.tabIndex = -1;
+      box.focus({ preventScroll: true });
+    });
+    invite.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { event.preventDefault(); dismiss(); }
+    });
+
+    function update() {
+      raf = null;
+      if (!available || stopped || !scrolled || document.visibilityState === 'hidden') return;
+      const viewport = window.innerHeight;
+      if (viewport <= 450) { hide(); return; }
+      const bounds = body.getBoundingClientRect();
+      const end = box.getBoundingClientRect();
+      // Stop for this visit once the permanent signup is about to enter view.
+      if (end.top <= viewport + 24) { suppressInvite(); return; }
+      const progress = (viewport * 0.5 - bounds.top) / Math.max(1, bounds.height);
+      const selecting = window.getSelection()?.isCollapsed === false ||
+        body.classList.contains('is-picking') ||
+        document.querySelector('dialog[open], .selection-actions:not([hidden])');
+      const interacting = invite.contains(document.activeElement);
+      if (selecting || (!interacting && (progress < 0.5 || Date.now() - started < 10000))) {
+        hide();
+        return;
+      }
+      if (!seen) {
+        seen = true;
+        write('sessionStorage', sessionKey, '1');
+      }
+      invite.hidden = false;
+    }
+    function schedule() {
+      if (raf === null) raf = requestAnimationFrame(update);
+    }
+    enableInvite = () => {
+      if (stopped) return;
+      available = true;
+      window.addEventListener('scroll', () => { scrolled = true; schedule(); }, { passive: true });
+      window.addEventListener('resize', schedule, { passive: true });
+      document.addEventListener('selectionchange', schedule);
+      document.addEventListener('visibilitychange', schedule);
+      window.addEventListener('storage', event => {
+        if (event.key === cooldownKey && Number(event.newValue) > Date.now()) suppressInvite();
+      });
+      const observer = new MutationObserver(schedule);
+      document.querySelectorAll('dialog, .selection-actions, .article-body').forEach(el =>
+        observer.observe(el, { attributes: true, attributeFilter: ['open', 'hidden', 'class'] }));
+      setTimeout(schedule, Math.max(0, 10000 - (Date.now() - started)));
+    };
+  }
 
   async function setup() {
     const state = await fetch(service + '/status', { credentials: 'omit' });
@@ -14,32 +99,58 @@
     form.hidden = false;
     const link = document.querySelector('[data-news]');
     if (link) link.textContent = 'Subscribe';
+    enableInvite();
   }
 
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (form.querySelector('button').disabled) return;
-    const submit = form.querySelector('button');
-    submit.disabled = true;
-    notice.textContent = 'Sending…';
-    try {
-      const response = await fetch(service + '/subscribe', {
-        method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))), signal: AbortSignal.timeout(15000)
-      });
-      const data = await response.json();
-      if (response.ok && data.ok) {
-        form.reset();
-        form.hidden = true;
-        intro.hidden = true;
-        box.querySelector('h2').textContent = 'Check your inbox.';
-        notice.textContent = 'If you’re new here, confirm your email to get the next essay. Already subscribed? You’re all set.';
-        notice.tabIndex = -1;
-        notice.focus();
-      } else notice.textContent = data.error || 'Please try again later.';
-    } catch {
-      notice.textContent = 'Couldn’t confirm your signup. Please try again.';
-    } finally { submit.disabled = false; }
-  });
+  function finishInline() {
+    form.reset();
+    form.hidden = true;
+    intro.hidden = true;
+    box.querySelector('h2').textContent = 'Check your inbox.';
+    notice.textContent = thankYou;
+  }
+
+  function bindSignup(target, status, isInvite) {
+    target.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (pending) return;
+      pending = true;
+      const submit = target.querySelector('button');
+      submit.disabled = true;
+      status.textContent = 'Sending…';
+      try {
+        const response = await fetch(service + '/subscribe', {
+          method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(target))), signal: AbortSignal.timeout(15000)
+        });
+        const data = await response.json();
+        if (response.ok && data.ok) {
+          write('localStorage', cooldownKey, Date.now() + 365 * day);
+          finishInline();
+          if (isInvite) {
+            target.reset();
+            target.hidden = true;
+            invite.classList.add('is-complete');
+            invite.querySelector('.essay-invite-copy').hidden = true;
+            invite.querySelector('.essay-invite-link').hidden = true;
+            invite.querySelector('h2').textContent = 'Check your inbox.';
+            status.textContent = thankYou;
+          } else suppressInvite();
+          // Only move focus in response to this form submission, not on reveal.
+          if (!isInvite || !invite.hidden) {
+            status.tabIndex = -1;
+            status.focus({ preventScroll: true });
+          }
+        } else status.textContent = data.error || 'Please try again later.';
+      } catch {
+        status.textContent = 'Couldn’t confirm your signup. Please try again.';
+      } finally {
+        pending = false;
+        submit.disabled = false;
+      }
+    });
+  }
+  bindSignup(form, notice, false);
+  if (invite) bindSignup(invite.querySelector('form'), invite.querySelector('[role=status]'), true);
   setup().catch(() => {}); // Keep RSS available even if the mail service is offline.
 })();

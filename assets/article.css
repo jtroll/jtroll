@@ -185,3 +185,80 @@
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .reading-progress__bar { transition: none !important; }
 }
+
+/* A quiet, non-modal newsletter invitation. The full form fits in the
+   desktop reading gutter; narrow screens get just the invitation link. */
+.essay-invite {
+  position: fixed;
+  z-index: 190;
+  right: 18px;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  width: min(304px, calc((100vw - 760px) / 2 - 26px));
+  padding: 18px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 3px 8px #001c2f0d, 0 12px 36px #001c2f17;
+  font: 14px/1.45 var(--sans);
+  animation: essay-invite-enter 260ms ease-out both;
+}
+.essay-invite[hidden], .essay-invite [hidden] { display: none !important; }
+.essay-invite h2 {
+  padding-right: 24px;
+  font: 400 23px/1.12 var(--serif);
+  letter-spacing: -.025em;
+}
+.essay-invite h2 span { color: var(--red); }
+.essay-invite-copy { color: var(--ink-2); margin-top: 8px; }
+.essay-invite-close {
+  position: absolute; top: 6px; right: 6px;
+  width: 36px; height: 36px; padding: 0;
+  color: var(--ink-3); background: transparent; border: 0; border-radius: 50%;
+  font: 24px/1 var(--sans);
+}
+.essay-invite-close:hover { background: var(--paper-2); color: var(--ink); }
+.essay-invite form {
+  display: flex; align-items: center; gap: 4px; padding: 3px;
+  margin-top: 14px; border: 1px solid var(--rule-strong);
+  background: var(--surface-raised); border-radius: 999px;
+}
+.essay-invite form:focus-within { border-color: var(--ink); }
+.essay-invite input[type=email] {
+  flex: 1; min-width: 0; width: 0; border: 0; outline: none;
+  background: transparent; color: var(--ink);
+  padding: 8px 9px; font: 16px/1.2 var(--sans);
+}
+.essay-invite input::placeholder { color: var(--ink-3); font-size: 13px; }
+.essay-invite form button, .essay-invite-link {
+  border: 0; border-radius: 999px; background: var(--ink); color: var(--paper);
+  padding: 10px 12px; font: 500 13px/1.2 var(--sans); white-space: nowrap;
+}
+.essay-invite form button:hover, .essay-invite-link:hover { background: var(--ink-2); }
+.essay-invite button:disabled { opacity: .65; cursor: wait; }
+.essay-invite :is(button, a):focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.essay-invite-link { display: none; }
+.essay-invite-status:empty { display: none; }
+.essay-invite-status { color: var(--ink-2); font-size: 13px; margin-top: 10px; }
+@keyframes essay-invite-enter { from { transform: translateY(8px); opacity: 0; } }
+@media (max-width: 1370px) {
+  .essay-invite {
+    right: 50%; transform: translateX(50%);
+    width: max-content; max-width: calc(100% - 24px);
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    display: flex; gap: 10px; align-items: center;
+    padding: 8px 44px 8px 14px;
+    border-radius: 12px;
+    animation-name: essay-invite-compact-enter;
+  }
+  .essay-invite h2 { font-size: 16px; padding: 0; }
+  .essay-invite-close { top: 50%; right: 0; width: 44px; height: 44px; transform: translateY(-50%); }
+  .essay-invite form, .essay-invite-copy { display: none; }
+  .essay-invite-link { display: inline-flex; align-items: center; gap: 3px; min-height: 36px; }
+  .essay-invite-status:not(:empty) { flex-basis: 100%; margin-top: 0; }
+  .essay-invite:has(.essay-invite-status:not(:empty)) { flex-wrap: wrap; width: min(340px, calc(100% - 24px)); }
+  .essay-invite.is-complete .essay-invite-link { display: none; }
+}
+@keyframes essay-invite-compact-enter { from { transform: translate(50%, 8px); opacity: 0; } }
+@media (max-height: 450px) { .essay-invite { display: none; } }
+@media (prefers-reduced-motion: reduce) { .essay-invite { animation: none; } }
